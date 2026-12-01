@@ -211,6 +211,7 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 .card .lg i.sym::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--w); margin-top: calc(var(--w) / -2); background: var(--c); }
 .card .lg i.sym.dash::after { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
 .card .lg.key i { width: 12px; height: 12px; }
+.card .lg.key li.wide { grid-column: 1 / -1; }
 .step[data-step="kh3d"] { pointer-events: none; }
 .step[data-step="kh3d"] .card { pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) { body[data-mode="kh3d"] { cursor: grab; } body.rot-drag { cursor: grabbing; } }
@@ -407,7 +408,7 @@ body.no-map .layers { display: none; }
   // Ví dụ: { name: 'Tên điểm', lng: 109.0, lat: 11.56 }
   var LANDMARKS = [];
   var SECTIONS = [
-    'Trang bìa', 'Hiện trạng', 'Quy hoạch sử dụng đất và giao thông', 'Mô hình khối nhà 3D', 'Quy hoạch cao độ nền',
+    'Trang bìa', 'Hiện trạng', 'Quy hoạch sử dụng đất và giao thông', 'Mô hình khối nhà 3D', 'Quy hoạch giao thông', 'Quy hoạch cao độ nền',
     'Quy hoạch thoát nước mưa', 'Quy hoạch cấp nước', 'Hai sơ đồ thủy lực 24 giờ', 'Quy hoạch thoát nước thải',
     'Quy hoạch cấp điện', 'Quy hoạch thông tin', 'Tổng hợp đường dây, đường ống', 'Nút điển hình và xử lý giao cắt',
     'Thiết kế chi tiết 1/500', 'Chi tiết cấu tạo mạng lưới', 'Chuyên đề: giới thiệu', 'Chuyên đề 1',
@@ -429,6 +430,7 @@ body.no-map .layers { display: none; }
     ['caodo',        'Cao độ tự nhiên trong ranh khu đồ án, chia thành 5 dải.', { cam: 'site', base: 'htel', el: 0.92, ln: 0.35, mask: 0.55, data: 1, legend: 'el', sub: true }, 'Đánh giá cao độ nền hiện trạng'],
     ['sddat',        '',                                                                              { cam: 'site',  base: 'sdd', data: 2, legend: 'qh', src: 'Nguồn: Bản vẽ quy hoạch sử dụng đất, tỷ lệ 1/2000.' }],
     ['kh3d',         'Các khối nhà mọc lên theo tầng cao và mật độ xây dựng quy định cho từng lô đất.', { cam: 'orbit', base: 'sdd3', data: 2, legend: 'k3d', k3d: 1, pitch: 58, src: 'Mô hình khối minh họa dựng từ chỉ tiêu quy hoạch, không phải thiết kế kiến trúc.' }],
+    ['giaothong',    'Mạng lưới giao thông trong khu đồ án: tim đường, lòng đường, hè đường và dải phân cách. Các thông tin khác về giao thông sẽ được bổ sung.', { cam: 'site', base: 'gt', data: 2, legend: 'gt', src: 'Nguồn: Bản vẽ quy hoạch, tỷ lệ 1/2000.' }],
     ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { cam: 'site',  base: 'faded', net: 'grade' }],
     ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { cam: 'site',  base: 'faded', net: 'storm' }],
     ['capnuoc',      'Mạng lưới cấp nước.',                                                           { cam: 'site',  base: 'faded', net: 'water' }],
@@ -462,6 +464,8 @@ body.no-map .layers { display: none; }
     return ['pt' + (i + 1), '', { cam: 'pt', pt: p.pt, pi: i, base: 'htlu', lu: 0.6, ln: 1, mask: 0.72, data: 1, sub: true, photo: 'assets/hien-trang/' + (i + 1) + '.jpg', tall: p.tall, src: 'Ảnh chụp thực địa, 24/07/2026.' }, p.t];
   })));
   var HT_LEGEND = [{"cls":"Đất ở (nhóm nhà ở)","color":"#a67c00"},{"cls":"Đất sản xuất công nghiệp","color":"#5300a6"},{"cls":"Đất nông nghiệp","color":"#00ff00"},{"cls":"Đất hạ tầng kỹ thuật khác","color":"#1d1326"},{"cls":"Đất nuôi trồng thủy sản","color":"#0080ff"},{"cls":"Đất trường học","color":"#804040"},{"cls":"Đất di tích, tôn giáo","color":"#4c0000"},{"cls":"Đất nghĩa trang","color":"#5b5b5b"},{"cls":"Đất dịch vụ","color":"#a60000"},{"cls":"Sông, suối","color":"#0053a6"},{"cls":"Đất giao thông","color":"#5b5b5b"}];
+  var ROAD_SYMS = [['#ff0000', '1.5px', 1, 'Tim đường'], ['#ffffff', '1.5px', 0, 'Lòng đường'], ['#0000ff', '3px', 0, 'Hè đường'], ['#ffffff', '4px', 0, 'Dải phân cách']];
+  function roadSym(s) { return '<li><i class="sym' + (s[2] ? ' dash' : '') + '" style="--c:' + s[0] + ';--w:' + s[1] + '"></i><span>' + s[3] + '</span></li>'; }
   var K3D_LEGEND = [['#cf7350', 'Nhà ở xây mới'], ['#ece6da', 'Nhà ở hiện trạng giữ lại'], ['#f7f5ef', 'Nhà cao tầng hỗn hợp'], ['#f2eee6', 'Công trình dịch vụ, trường học, thể thao'], ['#c7cdd5', 'Hạ tầng kỹ thuật, bãi đỗ xe'], ['#4f9a4f', 'Cây xanh']];
   var EL_META = {"bounds":{"w":109.003233,"e":109.014653,"s":11.54205,"n":11.553929},"image":"assets/cao-do-hien-trang.png","size":[1800,1898],"bands":[{"aci":170,"min":-2.21,"max":0.5,"area_m2":270359.18,"color":"#1b4f9c"},{"aci":172,"min":0.5,"max":2.0,"area_m2":622179.14,"color":"#5fa8d3"},{"aci":174,"min":2.0,"max":3.5,"area_m2":219356.56,"color":"#b8e0a3"},{"aci":176,"min":3.5,"max":4.54,"area_m2":34264.23,"color":"#f2e18a"},{"aci":178,"min":4.54,"max":5.09,"area_m2":1455.9,"color":"#d9803a"}]};
   var QH_LEGEND = [{"nhom":"NNO","cn":"Nhóm nhà ở","c":"#a67c00","aci":42,"dt":39.18,"pc":34.1,"n":16},{"nhom":"HHNNOVDV","cn":"Hỗn hợp nhóm nhà ở và dịch vụ","c":"#a62900","aci":22,"dt":2.86,"pc":2.5,"n":1},{"nhom":"KDV","cn":"Khu dịch vụ","c":"#a60000","aci":12,"dt":0.43,"pc":0.4,"n":1},{"nhom":"TTTHMN","cn":"Trường THCS, tiểu học, mầm non","c":"#804040","aci":15,"dt":1.76,"pc":1.5,"n":4},{"nhom":"TDTT","cn":"Thể dục thể thao","c":"#008000","aci":94,"dt":1.66,"pc":1.5,"n":1},{"nhom":"CXSDCC","cn":"Cây xanh sử dụng công cộng","c":"#53a600","aci":72,"dt":14.62,"pc":12.7,"n":4},{"nhom":"CXCD","cn":"Cây xanh chuyên dụng","c":"#004c39","aci":126,"dt":3.52,"pc":3.1,"n":1},{"nhom":"DTTG","cn":"Di tích, tôn giáo","c":"#4c0000","aci":16,"dt":0.15,"pc":0.1,"n":1},{"nhom":"BDX","cn":"Đất bãi đỗ xe","c":"#696969","aci":252,"dt":1.1,"pc":1.0,"n":1},{"nhom":"HTKTK","cn":"Hạ tầng kỹ thuật khác","c":"#1d1326","aci":199,"dt":6.82,"pc":5.9,"n":2},{"nhom":"GT","cn":"Đất giao thông","c":"#505050","aci":251,"dt":20.23,"pc":17.6,"n":0},{"nhom":"SSKR","cn":"Sông, suối, kênh, rạch","c":"#0053a6","aci":152,"dt":22.41,"pc":19.5,"n":4}];
@@ -483,6 +487,7 @@ body.no-map .layers { display: none; }
     exist: { name: 'Hiện trạng',           fill: '#7c8594', fo: 0.42, line: '#5b6573' },
     sdd:   { name: 'Quy hoạch sử dụng đất', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 1, mask: 0.72 },
     sdd3:  { name: 'Mô hình khối nhà 3D',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.78, mask: 0.8 },
+    gt:    { name: 'Quy hoạch giao thông',  fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.28, gt: 1, road: 1, mask: 0.8 },
     plan:  { name: 'Quy hoạch phân khu',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.55, mask: 0.72 },
     faded: { name: 'Quy hoạch (nền nhạt)', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.18, mask: 0.72 },
     htlu:  { name: 'Hiện trạng: loại đất',      fill: '#7c8594', fo: 0,    line: '#d6402f' },
@@ -530,9 +535,10 @@ body.no-map .layers { display: none; }
       } else if (st[2].legend === 'qh') {
         html += '<div class="qi" id="qi">' + qiHtml(null) + '</div><ul class="lg key">' + QH_LEGEND.map(function (x) {
           return '<li><i style="background:' + x.c + '"></i><span>' + esc(x.cn) + '</span></li>';
-        }).join('') + [['#ff0000', '1.5px', 1, 'Tim đường'], ['#ffffff', '1.5px', 0, 'Lòng đường'], ['#0000ff', '3px', 0, 'Hè đường'], ['#ffffff', '4px', 0, 'Dải phân cách']].map(function (s) {
-          return '<li><i class="sym' + (s[2] ? ' dash' : '') + '" style="--c:' + s[0] + ';--w:' + s[1] + '"></i><span>' + s[3] + '</span></li>';
-        }).join('') + '</ul>';
+        }).join('') + ROAD_SYMS.map(roadSym).join('') + '</ul>';
+      } else if (st[2].legend === 'gt') {
+        var gtl = QH_LEGEND.filter(function (x) { return x.nhom === 'GT'; })[0];
+        html += '<ul class="lg key gtk"><li class="wide"><i style="background:' + gtl.c + '"></i><span>' + esc(gtl.cn) + ': ' + fmt(gtl.dt, 2) + ' ha, ' + fmt(gtl.dt / 114.76 * 100, 1) + '% diện tích khu đất</span></li>' + ROAD_SYMS.map(roadSym).join('') + '</ul>';
       } else if (st[2].legend === 'k3d') {
         html += '<ul class="lg key k3">' + K3D_LEGEND.map(function (x) { return '<li><i style="background:' + x[0] + '"></i><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' +
           '<label class="rot"><span>Xoay</span><input type="range" id="rot" min="0" max="359" step="1" value="0" aria-label="Xoay mô hình"></label>' +
@@ -969,13 +975,13 @@ body.no-map .layers { display: none; }
       var selOn = m === 'sddat' && selId >= 0 ? 1 : 0;
       map.setPaintProperty('qh-sel', 'line-opacity', selOn);
       map.setPaintProperty('qh-sel-bg', 'line-opacity', selOn * 0.6);
-      var qo = bs.qh || 0;
-      map.setPaintProperty('qh-road', 'fill-opacity', qo);
+      var qo = bs.qh || 0, go = bs.gt != null ? bs.gt : qo, ro = bs.road != null ? bs.road : qo;
+      map.setPaintProperty('qh-road', 'fill-opacity', ro);
       map.setPaintProperty('qh-fill', 'fill-opacity', qo);
       map.setPaintProperty('qh-line', 'line-opacity', qo * 0.95);
       map.setPaintProperty('qh-line-ht', 'line-opacity', qo * 0.95);
-      ['gt-long', 'gt-he', 'gt-dpc', 'gt-tim'].forEach(function (id) { map.setPaintProperty(id, 'line-opacity', qo); });
-      map.setPaintProperty('gt-dpcf', 'fill-opacity', qo * 0.85);
+      ['gt-long', 'gt-he', 'gt-dpc', 'gt-tim'].forEach(function (id) { map.setPaintProperty(id, 'line-opacity', go); });
+      map.setPaintProperty('gt-dpcf', 'fill-opacity', go * 0.85);
       growBuildings(st.b3d ? 1 : 0);
       grow3d(st.k3d ? 1 : 0);
       setSpot(st.pt);
@@ -993,9 +999,15 @@ body.no-map .layers { display: none; }
     }
     function setMode(m, instant) {
       mode = m; body.dataset.mode = m;
+      // Bước 3D đặt lề cho bản đồ. Trước khi tính khung hình bước khác phải bỏ lề đó (không đổi hình đang thấy),
+      // nếu không cameraForBounds cộng lề cũ vào lề mới và khu đất bị thu nhỏ.
+      if (orb.padded) {
+        var cc = map.unproject([$('map').clientWidth / 2, $('map').clientHeight / 2]);
+        map.jumpTo({ center: [cc.lng, cc.lat], padding: NOPAD }); orb.padded = false;
+      }
       var cam = camFor(m);
       if (cam) {
-        if (!cam.padding) cam.padding = NOPAD;
+        if (!cam.padding) cam.padding = NOPAD; else orb.padded = true;
         if (m === 'kh3d') { cam.pitch = orb.pitch; orb.from = performance.now() + (instant || reduce ? 0 : 2000); }
         if (instant || reduce) map.jumpTo(cam);
         else map.easeTo(Object.assign({ duration: 1900, easing: easeInOut }, cam));
