@@ -212,6 +212,17 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 .card .lg i.sym.dash::after { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
 .card .lg.key i { width: 12px; height: 12px; }
 .card .lg.key li.wide { grid-column: 1 / -1; }
+.vstage { position: fixed; inset: 0; z-index: 1; background: #0b1220; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; pointer-events: none; }
+.vstage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vstage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 14, 26, .55) 0%, rgba(8, 14, 26, 0) 55%); }
+@media (max-width: 759px) { .vstage::after { background: linear-gradient(0deg, rgba(8, 14, 26, .6) 0%, rgba(8, 14, 26, 0) 60%); } }
+body.has-video[data-mode="kh3d"] .vstage { opacity: 1; visibility: visible; transition: opacity .9s ease; }
+body.has-video[data-mode="kh3d"] { cursor: auto; }
+.card .vsrc { display: none; }
+body.has-video .card .k3, body.has-video .card .rot, body.has-video .card .rot-hint { display: none; }
+body.has-video .card .vsrc { display: block; }
+body.has-video .card[id="card-kh3d"] .src:not(.vsrc) { display: none; }
+body.has-video[data-mode="kh3d"] .layers { opacity: 0; pointer-events: none; }
 .step[data-step="kh3d"] { pointer-events: none; }
 .step[data-step="kh3d"] .card { pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) { body[data-mode="kh3d"] { cursor: grab; } body.rot-drag { cursor: grabbing; } }
@@ -277,6 +288,7 @@ body.no-map .layers { display: none; }
 }
 </style>
 
+<div class="vstage" id="vstage" aria-hidden="true"><video id="vid" muted loop playsinline preload="none"><source src="assets/phoi-canh.mp4" type="video/mp4"><source src="assets/phoi-canh.webm" type="video/webm"></video></div>
 <div id="map" role="img" aria-label="Bản đồ vị trí khu đất và các vòng bán kính 5, 10, 15 km"></div>
 
 <aside class="legend" id="legend" aria-label="Chú giải">
@@ -542,7 +554,7 @@ body.no-map .layers { display: none; }
       } else if (st[2].legend === 'k3d') {
         html += '<ul class="lg key k3">' + K3D_LEGEND.map(function (x) { return '<li><i style="background:' + x[0] + '"></i><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' +
           '<label class="rot"><span>Xoay</span><input type="range" id="rot" min="0" max="359" step="1" value="0" aria-label="Xoay mô hình"></label>' +
-          '<p class="note rot-hint"><span class="m-d">Kéo chuột trên bản đồ để xoay và nghiêng.</span><span class="m-t">Kéo thanh Xoay để quay mô hình.</span> Nhà ở xây 3 đến 5 tầng, các công trình khác theo số tầng tối đa của lô.</p>';
+          '<p class="src vsrc">Phối cảnh minh họa, dựng từ mô hình quy hoạch.</p><p class="note rot-hint"><span class="m-d">Kéo chuột trên bản đồ để xoay và nghiêng.</span><span class="m-t">Kéo thanh Xoay để quay mô hình.</span> Nhà ở xây 3 đến 5 tầng, các công trình khác theo số tầng tối đa của lô.</p>';
       } else if (st[2].legend === 'el') {
         var tot = EL_META.bands.reduce(function (t, x) { return t + x.area_m2; }, 0);
         html += '<ul class="lg">' + EL_META.bands.map(function (x) {
@@ -816,6 +828,7 @@ body.no-map .layers { display: none; }
       return mobile ? { top: 90, bottom: Math.round(h * 0.46), left: 24, right: 24 }
                     : { top: 90, bottom: 90, left: Math.round(Math.min(520, w * 0.42)), right: 60 };
     }
+    var vidOK = false;
     var orb = { b: -25, pitch: 58, from: 0, last: 0, drag: null, touch: 0, raf: 0 };
     var NOPAD = { top: 0, bottom: 0, left: 0, right: 0 };
     function camFor(m) {
@@ -834,15 +847,15 @@ body.no-map .layers { display: none; }
         if (cam) { cam.pitch = 0; cam.bearing = 0; }
         return cam;
       }
-      if (kind === 'orbit') {
+      if (kind === 'orbit' && !vidOK) {
         var oc = map.cameraForBounds(siteBox, { padding: pd, maxZoom: 17 });
         if (!oc) return oc;
         // Tâm quay là tâm khu đất; lề (padding) giữ khu đất ở phần bản đồ không bị thẻ chữ che.
         return { center: [(siteBox[0][0] + siteBox[1][0]) / 2, (siteBox[0][1] + siteBox[1][1]) / 2], zoom: oc.zoom - 0.55, pitch: STATE[m].pitch, bearing: orb.b, padding: pd };
       }
-      cam = map.cameraForBounds(kind === 'cover' || kind === 'wide' ? ringBox : siteBox, { padding: pd, maxZoom: 17 });
+      cam = map.cameraForBounds(kind === 'cover' || kind === 'wide' || kind === 'orbit' ? (kind === 'orbit' ? siteBox : ringBox) : siteBox, { padding: pd, maxZoom: 17 });
       if (cam && kind === 'close') cam.zoom += 0.7;
-      if (cam) { cam.pitch = (STATE[m] || {}).pitch || 0; cam.bearing = 0; if (cam.pitch) cam.zoom += 0.12; }
+      if (cam) { cam.pitch = kind === 'orbit' ? 0 : (STATE[m] || {}).pitch || 0; cam.bearing = 0; if (cam.pitch) cam.zoom += 0.12; }
       return cam;
     }
     var bK = 0, bRAF = 0;
@@ -882,15 +895,35 @@ body.no-map .layers { display: none; }
     function orbitFrame(now) {
       orb.raf = requestAnimationFrame(orbitFrame);
       var dt = Math.min(80, now - (orb.t || now)); orb.t = now;
-      if (mode !== 'kh3d' || document.hidden || reduce || orb.drag || now < orb.from || now - orb.last < 2500) return;
+      if (mode !== 'kh3d' || vidOK || document.hidden || reduce || orb.drag || now < orb.from || now - orb.last < 2500) return;
       orb.b = (orb.b + dt * 0.003) % 360;
       map.jumpTo({ bearing: orb.b });
       var r = $('rot'); if (r && !r.matches(':active')) r.value = Math.round(((orb.b % 360) + 360) % 360);
     }
+    // Video phối cảnh (dựng bằng Lumion hoặc D5): đặt file assets/phoi-canh.mp4 (hoặc .webm) là trang tự dùng video thay cho mô hình tương tác.
+    var vidEl = $('vid');
+    function syncVideo(m) {
+      if (!vidEl || !vidOK) return;
+      if (m === 'kh3d') {
+        if (reduce) { vidEl.controls = true; return; }
+        var pr = vidEl.play(); if (pr && pr.catch) pr.catch(function () {});
+      } else { vidEl.pause(); }
+    }
+    function probeVideo() {
+      if (!vidEl) return;
+      var srcs = vidEl.querySelectorAll('source'), last = srcs[srcs.length - 1];
+      vidEl.addEventListener('loadedmetadata', function () {
+        vidOK = true; body.classList.add('has-video');
+        var vc = $('card-kh3d'), vp = vc && vc.querySelector('h2 + p'); if (vp) vp.textContent = 'Lướt qua khu đất theo phương án quy hoạch: nhà ở, công viên và các trục đường chính.';
+        if (mode === 'kh3d') { grow3d(0); setMode('kh3d', true); }
+      });
+      if (last) last.addEventListener('error', function () { vidOK = false; body.classList.remove('has-video'); });
+      vidEl.preload = 'metadata'; vidEl.load();
+    }
     function startOrbit() { if (!orb.raf) orb.raf = requestAnimationFrame(orbitFrame); }
     function bindOrbitUI() {
       document.addEventListener('pointerdown', function (e) {
-        if (mode !== 'kh3d' || e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (mode !== 'kh3d' || vidOK || e.pointerType !== 'mouse' || e.button !== 0) return;
         if (e.target.closest && e.target.closest('.card, .fab, .layers, a, button, input, .menu, .toc')) return;
         orb.drag = { x: e.clientX, y: e.clientY, b: orb.b, p: orb.pitch };
         body.classList.add('rot-drag');
@@ -992,7 +1025,8 @@ body.no-map .layers { display: none; }
       ['gt-long', 'gt-he', 'gt-dpc', 'gt-tim'].forEach(function (id) { map.setPaintProperty(id, 'line-opacity', go); });
       map.setPaintProperty('gt-dpcf', 'fill-opacity', go * 0.85);
       growBuildings(st.b3d ? 1 : 0);
-      grow3d(st.k3d ? 1 : 0);
+      grow3d(st.k3d && !vidOK ? 1 : 0);
+      syncVideo(m);
       setSpot(st.pt, cover);
       Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('active', c.id === 'card-' + m); });
       if (ppMarker) { if (st.pt) ppMarker.setLngLat(st.pt); ppEl.classList.toggle('show', !!st.pt); }
@@ -1017,7 +1051,7 @@ body.no-map .layers { display: none; }
       var cam = camFor(m);
       if (cam) {
         if (!cam.padding) cam.padding = NOPAD; else orb.padded = true;
-        if (m === 'kh3d') { cam.pitch = orb.pitch; orb.from = performance.now() + (instant || reduce ? 0 : 2000); }
+        if (m === 'kh3d' && !vidOK) { cam.pitch = orb.pitch; orb.from = performance.now() + (instant || reduce ? 0 : 2000); }
         if (instant || reduce) map.jumpTo(cam);
         else map.easeTo(Object.assign({ duration: 1900, easing: easeInOut }, cam));
       }
@@ -1090,7 +1124,7 @@ body.no-map .layers { display: none; }
     map.on('load', function () {
       loaded = true;
       if (base) hideOldAdmin(map);
-      bindUI(); bindOrbitUI(); startOrbit();
+      bindUI(); bindOrbitUI(); startOrbit(); probeVideo();
       window.__coverMap = { setStep: function (id) { desired = id; if (introDone && id !== mode) setMode(id, true); } };
       if (window.__slideMap) window.__slideMap();
       body.classList.add('is-intro');
