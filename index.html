@@ -211,6 +211,14 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 .card .lg i.sym::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--w); margin-top: calc(var(--w) / -2); background: var(--c); }
 .card .lg i.sym.dash::after { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
 .card .lg.key i { width: 12px; height: 12px; }
+.step[data-step="kh3d"] { pointer-events: none; }
+.step[data-step="kh3d"] .card { pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) { body[data-mode="kh3d"] { cursor: grab; } body.rot-drag { cursor: grabbing; } }
+body.rot-drag { user-select: none; -webkit-user-select: none; }
+.card .rot { display: none; align-items: center; gap: 12px; margin-top: 12px; font: 600 12.5px/1 var(--font-ui); color: #dfe6f1; }
+.card .rot input { flex: 1; min-width: 0; accent-color: #ffd98a; height: 28px; }
+.card .rot-hint .m-t { display: none; }
+@media (hover: none), (pointer: coarse) { .card .rot { display: flex; } .card .rot-hint .m-d { display: none; } .card .rot-hint .m-t { display: inline; } }
 .step[data-step="sddat"] { pointer-events: none; cursor: pointer; }
 .step[data-step="sddat"] .card { pointer-events: auto; cursor: default; }
 @media (max-width: 600px) { .card .lg.key { grid-template-columns: 1fr; } .card .qi { min-height: 134px; } }
@@ -399,7 +407,7 @@ body.no-map .layers { display: none; }
   // Ví dụ: { name: 'Tên điểm', lng: 109.0, lat: 11.56 }
   var LANDMARKS = [];
   var SECTIONS = [
-    'Trang bìa', 'Hiện trạng', 'Quy hoạch sử dụng đất và giao thông', 'Quy hoạch cao độ nền',
+    'Trang bìa', 'Hiện trạng', 'Quy hoạch sử dụng đất và giao thông', 'Mô hình khối nhà 3D', 'Quy hoạch cao độ nền',
     'Quy hoạch thoát nước mưa', 'Quy hoạch cấp nước', 'Hai sơ đồ thủy lực 24 giờ', 'Quy hoạch thoát nước thải',
     'Quy hoạch cấp điện', 'Quy hoạch thông tin', 'Tổng hợp đường dây, đường ống', 'Nút điển hình và xử lý giao cắt',
     'Thiết kế chi tiết 1/500', 'Chi tiết cấu tạo mạng lưới', 'Chuyên đề: giới thiệu', 'Chuyên đề 1',
@@ -420,6 +428,7 @@ body.no-map .layers { display: none; }
     ['hientrang',    '', { cam: 'site', base: 'htlu', lu: 0.7, ln: 1, mask: 0.62, data: 1, legend: 'lu', b3d: 1, pitch: 42 }],
     ['caodo',        'Cao độ tự nhiên trong ranh khu đồ án, chia thành 5 dải.', { cam: 'site', base: 'htel', el: 0.92, ln: 0.35, mask: 0.55, data: 1, legend: 'el', sub: true }, 'Đánh giá cao độ nền hiện trạng'],
     ['sddat',        '',                                                                              { cam: 'site',  base: 'sdd', data: 2, legend: 'qh', src: 'Nguồn: Bản vẽ quy hoạch sử dụng đất, tỷ lệ 1/2000.' }],
+    ['kh3d',         'Các khối nhà mọc lên theo tầng cao và mật độ xây dựng quy định cho từng lô đất.', { cam: 'orbit', base: 'sdd3', data: 2, legend: 'k3d', k3d: 1, pitch: 58, src: 'Mô hình khối minh họa dựng từ chỉ tiêu quy hoạch, không phải thiết kế kiến trúc.' }],
     ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { cam: 'site',  base: 'faded', net: 'grade' }],
     ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { cam: 'site',  base: 'faded', net: 'storm' }],
     ['capnuoc',      'Mạng lưới cấp nước.',                                                           { cam: 'site',  base: 'faded', net: 'water' }],
@@ -453,6 +462,7 @@ body.no-map .layers { display: none; }
     return ['pt' + (i + 1), '', { cam: 'pt', pt: p.pt, pi: i, base: 'htlu', lu: 0.6, ln: 1, mask: 0.72, data: 1, sub: true, photo: 'assets/hien-trang/' + (i + 1) + '.jpg', tall: p.tall, src: 'Ảnh chụp thực địa, 24/07/2026.' }, p.t];
   })));
   var HT_LEGEND = [{"cls":"Đất ở (nhóm nhà ở)","color":"#a67c00"},{"cls":"Đất sản xuất công nghiệp","color":"#5300a6"},{"cls":"Đất nông nghiệp","color":"#00ff00"},{"cls":"Đất hạ tầng kỹ thuật khác","color":"#1d1326"},{"cls":"Đất nuôi trồng thủy sản","color":"#0080ff"},{"cls":"Đất trường học","color":"#804040"},{"cls":"Đất di tích, tôn giáo","color":"#4c0000"},{"cls":"Đất nghĩa trang","color":"#5b5b5b"},{"cls":"Đất dịch vụ","color":"#a60000"},{"cls":"Sông, suối","color":"#0053a6"},{"cls":"Đất giao thông","color":"#5b5b5b"}];
+  var K3D_LEGEND = [['#cf7350', 'Nhà ở xây mới'], ['#ece6da', 'Nhà ở hiện trạng giữ lại'], ['#f7f5ef', 'Nhà cao tầng hỗn hợp'], ['#f2eee6', 'Công trình dịch vụ, trường học, thể thao'], ['#c7cdd5', 'Hạ tầng kỹ thuật, bãi đỗ xe'], ['#4f9a4f', 'Cây xanh']];
   var EL_META = {"bounds":{"w":109.003233,"e":109.014653,"s":11.54205,"n":11.553929},"image":"assets/cao-do-hien-trang.png","size":[1800,1898],"bands":[{"aci":170,"min":-2.21,"max":0.5,"area_m2":270359.18,"color":"#1b4f9c"},{"aci":172,"min":0.5,"max":2.0,"area_m2":622179.14,"color":"#5fa8d3"},{"aci":174,"min":2.0,"max":3.5,"area_m2":219356.56,"color":"#b8e0a3"},{"aci":176,"min":3.5,"max":4.54,"area_m2":34264.23,"color":"#f2e18a"},{"aci":178,"min":4.54,"max":5.09,"area_m2":1455.9,"color":"#d9803a"}]};
   var QH_LEGEND = [{"nhom":"NNO","cn":"Nhóm nhà ở","c":"#a67c00","aci":42,"dt":39.18,"pc":34.1,"n":16},{"nhom":"HHNNOVDV","cn":"Hỗn hợp nhóm nhà ở và dịch vụ","c":"#a62900","aci":22,"dt":2.86,"pc":2.5,"n":1},{"nhom":"KDV","cn":"Khu dịch vụ","c":"#a60000","aci":12,"dt":0.43,"pc":0.4,"n":1},{"nhom":"TTTHMN","cn":"Trường THCS, tiểu học, mầm non","c":"#804040","aci":15,"dt":1.76,"pc":1.5,"n":4},{"nhom":"TDTT","cn":"Thể dục thể thao","c":"#008000","aci":94,"dt":1.66,"pc":1.5,"n":1},{"nhom":"CXSDCC","cn":"Cây xanh sử dụng công cộng","c":"#53a600","aci":72,"dt":14.62,"pc":12.7,"n":4},{"nhom":"CXCD","cn":"Cây xanh chuyên dụng","c":"#004c39","aci":126,"dt":3.52,"pc":3.1,"n":1},{"nhom":"DTTG","cn":"Di tích, tôn giáo","c":"#4c0000","aci":16,"dt":0.15,"pc":0.1,"n":1},{"nhom":"BDX","cn":"Đất bãi đỗ xe","c":"#696969","aci":252,"dt":1.1,"pc":1.0,"n":1},{"nhom":"HTKTK","cn":"Hạ tầng kỹ thuật khác","c":"#1d1326","aci":199,"dt":6.82,"pc":5.9,"n":2},{"nhom":"GT","cn":"Đất giao thông","c":"#505050","aci":251,"dt":20.23,"pc":17.6,"n":0},{"nhom":"SSKR","cn":"Sông, suối, kênh, rạch","c":"#0053a6","aci":152,"dt":22.41,"pc":19.5,"n":4}];
   var STATE = {
@@ -472,6 +482,7 @@ body.no-map .layers { display: none; }
     none:  { name: 'Ranh khu đồ án',       fill: '#d6402f', fo: 0.42, line: '#d6402f' },
     exist: { name: 'Hiện trạng',           fill: '#7c8594', fo: 0.42, line: '#5b6573' },
     sdd:   { name: 'Quy hoạch sử dụng đất', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 1, mask: 0.72 },
+    sdd3:  { name: 'Mô hình khối nhà 3D',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.78, mask: 0.8 },
     plan:  { name: 'Quy hoạch phân khu',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.55, mask: 0.72 },
     faded: { name: 'Quy hoạch (nền nhạt)', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.18, mask: 0.72 },
     htlu:  { name: 'Hiện trạng: loại đất',      fill: '#7c8594', fo: 0,    line: '#d6402f' },
@@ -522,6 +533,10 @@ body.no-map .layers { display: none; }
         }).join('') + [['#ff0000', '1.5px', 1, 'Tim đường'], ['#ffffff', '1.5px', 0, 'Lòng đường'], ['#0000ff', '3px', 0, 'Hè đường'], ['#ffffff', '4px', 0, 'Dải phân cách']].map(function (s) {
           return '<li><i class="sym' + (s[2] ? ' dash' : '') + '" style="--c:' + s[0] + ';--w:' + s[1] + '"></i><span>' + s[3] + '</span></li>';
         }).join('') + '</ul>';
+      } else if (st[2].legend === 'k3d') {
+        html += '<ul class="lg key k3">' + K3D_LEGEND.map(function (x) { return '<li><i style="background:' + x[0] + '"></i><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' +
+          '<label class="rot"><span>Xoay</span><input type="range" id="rot" min="0" max="359" step="1" value="0" aria-label="Xoay mô hình"></label>' +
+          '<p class="note rot-hint"><span class="m-d">Kéo chuột trên bản đồ để xoay và nghiêng.</span><span class="m-t">Kéo thanh Xoay để quay mô hình.</span> Chiều cao tính theo số tầng tối đa của từng lô.</p>';
       } else if (st[2].legend === 'el') {
         var tot = EL_META.bands.reduce(function (t, x) { return t + x.area_m2; }, 0);
         html += '<ul class="lg">' + EL_META.bands.map(function (x) {
@@ -696,6 +711,7 @@ body.no-map .layers { display: none; }
       'ht-nen': { type: 'geojson', data: abs('data/hientrang-nen.geojson') },
       'ht-nha': { type: 'geojson', data: abs('data/nha-3d.geojson') },
       qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
+      q3d: { type: 'geojson', data: abs('data/qh-3d.geojson') },
       gt: { type: 'geojson', data: abs('data/qh-giao-thong.geojson') },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
       spot: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -719,6 +735,7 @@ body.no-map .layers { display: none; }
       { id: 'qh-sel', type: 'line', source: 'qh', filter: ['==', ['get', 'id'], -1], paint: { 'line-color': '#ffffff', 'line-width': 2.6, 'line-opacity': 0, 'line-opacity-transition': { duration: 300 } } },
       { id: 'ht-mask', type: 'fill', source: 'ht-mask', paint: { 'fill-color': '#eceeec', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
       { id: 'ht-nha-3d', type: 'fill-extrusion', source: 'ht-nha', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': '#f3efe8', 'fill-extrusion-height': 0, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95 } },
+      { id: 'qh-3d', type: 'fill-extrusion', source: 'q3d', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': 0, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.97 } },
       { id: 'ring-fill', type: 'fill', source: 'rings', paint: { 'fill-color': 'rgba(61,81,112,0.05)', 'fill-opacity': 1, 'fill-opacity-transition': { duration: 900 } } },
       { id: 'ring-line', type: 'line', source: 'rings', paint: { 'line-color': ringColor, 'line-width': 1.4, 'line-opacity': 1, 'line-opacity-transition': { duration: 900 } } },
       { id: 'ring-pulse', type: 'line', source: 'pulse', paint: { 'line-color': 'rgba(61,81,112,1)', 'line-width': 1.6, 'line-opacity': ['get', 'o'] } },
@@ -792,6 +809,8 @@ body.no-map .layers { display: none; }
       return mobile ? { top: 90, bottom: Math.round(h * 0.46), left: 24, right: 24 }
                     : { top: 90, bottom: 90, left: Math.round(Math.min(520, w * 0.42)), right: 60 };
     }
+    var orb = { b: -25, pitch: 58, from: 0, last: 0, drag: null, touch: 0, raf: 0 };
+    var NOPAD = { top: 0, bottom: 0, left: 0, right: 0 };
     function camFor(m) {
       var kind = (STATE[m] || STATE.ranh).cam;
       var pd = pad(kind === 'cover' ? 'cover' : 'site');
@@ -807,6 +826,12 @@ body.no-map .layers { display: none; }
         cam = map.cameraForBounds([[pp[0] - dlo, pp[1] - dla], [pp[0] + dlo, pp[1] + dla]], { padding: pd, maxZoom: 18 });
         if (cam) { cam.pitch = 0; cam.bearing = 0; }
         return cam;
+      }
+      if (kind === 'orbit') {
+        var oc = map.cameraForBounds(siteBox, { padding: pd, maxZoom: 17 });
+        if (!oc) return oc;
+        // Tâm quay là tâm khu đất; lề (padding) giữ khu đất ở phần bản đồ không bị thẻ chữ che.
+        return { center: [(siteBox[0][0] + siteBox[1][0]) / 2, (siteBox[0][1] + siteBox[1][1]) / 2], zoom: oc.zoom - 0.55, pitch: STATE[m].pitch, bearing: orb.b, padding: pd };
       }
       cam = map.cameraForBounds(kind === 'cover' || kind === 'wide' ? ringBox : siteBox, { padding: pd, maxZoom: 17 });
       if (cam && kind === 'close') cam.zoom += 0.7;
@@ -826,6 +851,54 @@ body.no-map .layers { display: none; }
         if (q < 1) bRAF = requestAnimationFrame(step);
         else if (!to) map.setLayoutProperty('ht-nha-3d', 'visibility', 'none');
       })();
+    }
+    var k3K = 0, k3RAF = 0;
+    function grow3d(to) {
+      if (!map.getLayer('qh-3d')) return;
+      cancelAnimationFrame(k3RAF);
+      var from = k3K, t0 = performance.now(), dur = (reduce || from === to) ? 1 : (to ? 3400 : 600);
+      if (to) map.setLayoutProperty('qh-3d', 'visibility', 'visible');
+      (function step(now) {
+        var q = Math.min(1, ((now || performance.now()) - t0) / dur);
+        k3K = from + (to - from) * (to ? 1 - Math.pow(1 - q, 2) : q);
+        // Mỗi khối có độ trễ riêng (thuộc tính d), nên các khối mọc lần lượt theo một làn sóng quét qua khu đất.
+        map.setPaintProperty('qh-3d', 'fill-extrusion-height', ['*', ['get', 'h'], ['max', 0, ['min', 1, ['-', ['*', k3K, 1.8], ['get', 'd']]]]]);
+        if (q < 1) k3RAF = requestAnimationFrame(step);
+        else if (!to) map.setLayoutProperty('qh-3d', 'visibility', 'none');
+      })();
+    }
+    // Camera quay chậm quanh khu đất ở bước 3D; người xem kéo chuột hoặc kéo thanh Xoay thì tạm dừng rồi quay tiếp.
+    function orbitFrame(now) {
+      orb.raf = requestAnimationFrame(orbitFrame);
+      var dt = Math.min(80, now - (orb.t || now)); orb.t = now;
+      if (mode !== 'kh3d' || document.hidden || reduce || orb.drag || now < orb.from || now - orb.last < 2500) return;
+      orb.b = (orb.b + dt * 0.003) % 360;
+      map.jumpTo({ bearing: orb.b });
+      var r = $('rot'); if (r && !r.matches(':active')) r.value = Math.round(((orb.b % 360) + 360) % 360);
+    }
+    function startOrbit() { if (!orb.raf) orb.raf = requestAnimationFrame(orbitFrame); }
+    function bindOrbitUI() {
+      document.addEventListener('pointerdown', function (e) {
+        if (mode !== 'kh3d' || e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (e.target.closest && e.target.closest('.card, .fab, .layers, a, button, input, .menu, .toc')) return;
+        orb.drag = { x: e.clientX, y: e.clientY, b: orb.b, p: orb.pitch };
+        body.classList.add('rot-drag');
+      });
+      document.addEventListener('pointermove', function (e) {
+        if (!orb.drag) return;
+        orb.b = orb.drag.b - (e.clientX - orb.drag.x) * 0.35;
+        orb.pitch = Math.max(25, Math.min(72, orb.drag.p + (e.clientY - orb.drag.y) * 0.2));
+        map.jumpTo({ bearing: orb.b, pitch: orb.pitch });
+        orb.last = performance.now();
+      });
+      function end() { if (!orb.drag) return; orb.drag = null; body.classList.remove('rot-drag'); orb.last = performance.now(); }
+      document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+      var r = $('rot');
+      if (r) r.addEventListener('input', function () {
+        orb.b = Number(r.value); orb.last = performance.now();
+        if (mode === 'kh3d') map.jumpTo({ bearing: orb.b });
+      });
+      window.__orbit = orb;
     }
     var WORLD = [[108.4, 11.0], [109.6, 11.0], [109.6, 12.2], [108.4, 12.2], [108.4, 11.0]];
     function setSpot(pt) {
@@ -904,6 +977,7 @@ body.no-map .layers { display: none; }
       ['gt-long', 'gt-he', 'gt-dpc', 'gt-tim'].forEach(function (id) { map.setPaintProperty(id, 'line-opacity', qo); });
       map.setPaintProperty('gt-dpcf', 'fill-opacity', qo * 0.85);
       growBuildings(st.b3d ? 1 : 0);
+      grow3d(st.k3d ? 1 : 0);
       setSpot(st.pt);
       Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('active', c.id === 'card-' + m); });
       if (ppMarker) { if (st.pt) ppMarker.setLngLat(st.pt); ppEl.classList.toggle('show', !!st.pt); }
@@ -914,13 +988,15 @@ body.no-map .layers { display: none; }
       if (lay) {
         lay.innerHTML = '<div><i style="background:' + bs.fill + ';opacity:' + Math.max(.35, bs.fo * 1.6) + '"></i>Nền: ' + esc(bs.name) + '</div>' +
           (net ? '<div><i style="background:' + net.color + '"></i>Mạng: ' + esc(net.name) + '</div>' : '') +
-          '<small>' + (st.data === 2 ? 'Dữ liệu: bản vẽ quy hoạch' : st.data ? 'Dữ liệu: bản vẽ hiện trạng' : 'Khung tạm, chưa có dữ liệu bản vẽ') + '</small>';
+          '<small>' + (st.k3d ? 'Khối nhà minh họa theo chỉ tiêu quy hoạch' : st.data === 2 ? 'Dữ liệu: bản vẽ quy hoạch' : st.data ? 'Dữ liệu: bản vẽ hiện trạng' : 'Khung tạm, chưa có dữ liệu bản vẽ') + '</small>';
       }
     }
     function setMode(m, instant) {
       mode = m; body.dataset.mode = m;
       var cam = camFor(m);
       if (cam) {
+        if (!cam.padding) cam.padding = NOPAD;
+        if (m === 'kh3d') { cam.pitch = orb.pitch; orb.from = performance.now() + (instant || reduce ? 0 : 2000); }
         if (instant || reduce) map.jumpTo(cam);
         else map.easeTo(Object.assign({ duration: 1900, easing: easeInOut }, cam));
       }
@@ -993,7 +1069,7 @@ body.no-map .layers { display: none; }
     map.on('load', function () {
       loaded = true;
       if (base) hideOldAdmin(map);
-      bindUI();
+      bindUI(); bindOrbitUI(); startOrbit();
       window.__coverMap = { setStep: function (id) { desired = id; if (introDone && id !== mode) setMode(id, true); } };
       if (window.__slideMap) window.__slideMap();
       body.classList.add('is-intro');
