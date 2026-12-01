@@ -482,7 +482,7 @@ body.no-map .layers { display: none; }
   });
   // Màu tạm cho từng nền và từng mạng: chỉ để thấy nhịp chuyển lớp, chưa phải dữ liệu bản vẽ.
   var BASES = {
-    cover: { name: 'Ranh khu đồ án',       fill: '#d6402f', fo: 0.30, line: '#d6402f' },
+    cover: { name: 'Ranh khu đồ án',       fill: '#d6402f', fo: 0.30, line: '#d6402f', mask: 0.68 },
     none:  { name: 'Ranh khu đồ án',       fill: '#d6402f', fo: 0.42, line: '#d6402f' },
     exist: { name: 'Hiện trạng',           fill: '#7c8594', fo: 0.42, line: '#5b6573' },
     sdd:   { name: 'Quy hoạch sử dụng đất', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 1, mask: 0.72 },
@@ -906,13 +906,15 @@ body.no-map .layers { display: none; }
       });
       window.__orbit = orb;
     }
-    var WORLD = [[108.4, 11.0], [109.6, 11.0], [109.6, 12.2], [108.4, 12.2], [108.4, 11.0]];
-    function setSpot(pt) {
-      var key = pt ? pt.join(',') : '';
+    var WORLD = [[106, 9], [112, 9], [112, 14], [106, 14], [106, 9]];
+    function setSpot(pt, wide) {
+      // wide: bìa và phần kết, phủ mờ nền bản đồ và chữ ngoài vòng 15 km.
+      var key = wide ? 'wide' : pt ? pt.join(',') : '';
       if (key === curSpot) return;
       curSpot = key;
-      var circ = pt ? circleRing(pt, 130, 72) : null;
-      map.getSource('ht-mask').setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [WORLD, circ || siteRing.slice().reverse()] } });
+      var circ = pt && !wide ? circleRing(pt, 130, 72) : null;
+      var hole = wide ? circleRing(center, RINGS_KM[RINGS_KM.length - 1] * 1000, 120) : (circ || siteRing.slice().reverse());
+      map.getSource('ht-mask').setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [WORLD, hole] } });
       map.getSource('spot').setData(circ ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [circ] } } : { type: 'FeatureCollection', features: [] });
       map.setPaintProperty('spot-line', 'line-opacity', circ ? 1 : 0);
     }
@@ -984,7 +986,7 @@ body.no-map .layers { display: none; }
       map.setPaintProperty('gt-dpcf', 'fill-opacity', go * 0.85);
       growBuildings(st.b3d ? 1 : 0);
       grow3d(st.k3d ? 1 : 0);
-      setSpot(st.pt);
+      setSpot(st.pt, cover);
       Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('active', c.id === 'card-' + m); });
       if (ppMarker) { if (st.pt) ppMarker.setLngLat(st.pt); ppEl.classList.toggle('show', !!st.pt); }
       map.setPaintProperty('site-line', 'line-color', lineColor);
