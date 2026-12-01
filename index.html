@@ -207,6 +207,9 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 .card .qi .tag { margin: 10px 0 0; font: 600 11.5px/1.3 var(--font-ui); color: #ffd98a; }
 .card .lg.key { grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 11.5px; margin-top: 12px; }
 .card .lg.key li { grid-template-columns: 12px 1fr; gap: 6px; }
+.card .lg i.sym { position: relative; background: #505050; overflow: hidden; }
+.card .lg i.sym::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: var(--w); margin-top: calc(var(--w) / -2); background: var(--c); }
+.card .lg i.sym.dash::after { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
 .card .lg.key i { width: 12px; height: 12px; }
 .step[data-step="sddat"] { pointer-events: none; cursor: pointer; }
 .step[data-step="sddat"] .card { pointer-events: auto; cursor: default; }
@@ -396,7 +399,7 @@ body.no-map .layers { display: none; }
   // Ví dụ: { name: 'Tên điểm', lng: 109.0, lat: 11.56 }
   var LANDMARKS = [];
   var SECTIONS = [
-    'Trang bìa', 'Hiện trạng', 'Quy hoạch sử dụng đất', 'Quy hoạch giao thông', 'Quy hoạch cao độ nền',
+    'Trang bìa', 'Hiện trạng', 'Quy hoạch sử dụng đất và giao thông', 'Quy hoạch cao độ nền',
     'Quy hoạch thoát nước mưa', 'Quy hoạch cấp nước', 'Hai sơ đồ thủy lực 24 giờ', 'Quy hoạch thoát nước thải',
     'Quy hoạch cấp điện', 'Quy hoạch thông tin', 'Tổng hợp đường dây, đường ống', 'Nút điển hình và xử lý giao cắt',
     'Thiết kế chi tiết 1/500', 'Chi tiết cấu tạo mạng lưới', 'Chuyên đề: giới thiệu', 'Chuyên đề 1',
@@ -417,7 +420,6 @@ body.no-map .layers { display: none; }
     ['hientrang',    '', { cam: 'site', base: 'htlu', lu: 0.7, ln: 1, mask: 0.62, data: 1, legend: 'lu', b3d: 1, pitch: 42 }],
     ['caodo',        'Cao độ tự nhiên trong ranh khu đồ án, chia thành 5 dải.', { cam: 'site', base: 'htel', el: 0.92, ln: 0.35, mask: 0.55, data: 1, legend: 'el', sub: true }, 'Đánh giá cao độ nền hiện trạng'],
     ['sddat',        '',                                                                              { cam: 'site',  base: 'sdd', data: 2, legend: 'qh', src: 'Nguồn: Bản vẽ quy hoạch sử dụng đất, tỷ lệ 1/2000.' }],
-    ['giaothong',    'Mạng lưới giao thông theo tờ bản vẽ số 2.',                                     { cam: 'site',  base: 'plan',  net: 'road' }],
     ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { cam: 'site',  base: 'faded', net: 'grade' }],
     ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { cam: 'site',  base: 'faded', net: 'storm' }],
     ['capnuoc',      'Mạng lưới cấp nước.',                                                           { cam: 'site',  base: 'faded', net: 'water' }],
@@ -517,6 +519,8 @@ body.no-map .layers { display: none; }
       } else if (st[2].legend === 'qh') {
         html += '<div class="qi" id="qi">' + qiHtml(null) + '</div><ul class="lg key">' + QH_LEGEND.map(function (x) {
           return '<li><i style="background:' + x.c + '"></i><span>' + esc(x.cn) + '</span></li>';
+        }).join('') + [['#ff0000', '1.5px', 1, 'Tim đường'], ['#ffffff', '1.5px', 0, 'Lòng đường'], ['#0000ff', '3px', 0, 'Hè đường'], ['#ffffff', '4px', 0, 'Dải phân cách']].map(function (s) {
+          return '<li><i class="sym' + (s[2] ? ' dash' : '') + '" style="--c:' + s[0] + ';--w:' + s[1] + '"></i><span>' + s[3] + '</span></li>';
         }).join('') + '</ul>';
       } else if (st[2].legend === 'el') {
         var tot = EL_META.bands.reduce(function (t, x) { return t + x.area_m2; }, 0);
@@ -692,6 +696,7 @@ body.no-map .layers { display: none; }
       'ht-nen': { type: 'geojson', data: abs('data/hientrang-nen.geojson') },
       'ht-nha': { type: 'geojson', data: abs('data/nha-3d.geojson') },
       qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
+      gt: { type: 'geojson', data: abs('data/qh-giao-thong.geojson') },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
       spot: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       'ht-mask': { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[108.4, 11.0], [109.6, 11.0], [109.6, 12.2], [108.4, 12.2], [108.4, 11.0]], ring.slice().reverse()] } } }
@@ -705,6 +710,11 @@ body.no-map .layers { display: none; }
       { id: 'qh-fill', type: 'fill', source: 'qh', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
       { id: 'qh-line', type: 'line', source: 'qh', filter: ['all', ['==', ['get', 'k'], 'lot'], ['!=', ['get', 'ht'], 1]], paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 17, 1.2], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'qh-line-ht', type: 'line', source: 'qh', filter: ['==', ['get', 'ht'], 1], paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 17, 1.8], 'line-dasharray': [2, 1.5], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'gt-dpcf', type: 'fill', source: 'gt', filter: ['==', ['get', 't'], 'dpcf'], paint: { 'fill-color': '#ffffff', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
+      { id: 'gt-long', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'long'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.4, 15, 1, 17, 1.9], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'gt-he', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'he'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#0000ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 2.2, 17, 4], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'gt-dpc', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'dpc'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 15, 1.8, 17, 3.4], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'gt-tim', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'tim'], paint: { 'line-color': '#ff0000', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 15, 1, 17, 1.8], 'line-dasharray': [9, 2.5, 2, 2.5], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'qh-sel-bg', type: 'line', source: 'qh', filter: ['==', ['get', 'id'], -1], paint: { 'line-color': '#0b1220', 'line-width': 6, 'line-opacity': 0, 'line-opacity-transition': { duration: 300 } } },
       { id: 'qh-sel', type: 'line', source: 'qh', filter: ['==', ['get', 'id'], -1], paint: { 'line-color': '#ffffff', 'line-width': 2.6, 'line-opacity': 0, 'line-opacity-transition': { duration: 300 } } },
       { id: 'ht-mask', type: 'fill', source: 'ht-mask', paint: { 'fill-color': '#eceeec', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
@@ -891,6 +901,8 @@ body.no-map .layers { display: none; }
       map.setPaintProperty('qh-fill', 'fill-opacity', qo);
       map.setPaintProperty('qh-line', 'line-opacity', qo * 0.95);
       map.setPaintProperty('qh-line-ht', 'line-opacity', qo * 0.95);
+      ['gt-long', 'gt-he', 'gt-dpc', 'gt-tim'].forEach(function (id) { map.setPaintProperty(id, 'line-opacity', qo); });
+      map.setPaintProperty('gt-dpcf', 'fill-opacity', qo * 0.85);
       growBuildings(st.b3d ? 1 : 0);
       setSpot(st.pt);
       Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('active', c.id === 'card-' + m); });
