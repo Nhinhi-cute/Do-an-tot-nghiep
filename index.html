@@ -542,7 +542,7 @@ body.no-map .layers { display: none; }
       } else if (st[2].legend === 'k3d') {
         html += '<ul class="lg key k3">' + K3D_LEGEND.map(function (x) { return '<li><i style="background:' + x[0] + '"></i><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul>' +
           '<label class="rot"><span>Xoay</span><input type="range" id="rot" min="0" max="359" step="1" value="0" aria-label="Xoay mô hình"></label>' +
-          '<p class="note rot-hint"><span class="m-d">Kéo chuột trên bản đồ để xoay và nghiêng.</span><span class="m-t">Kéo thanh Xoay để quay mô hình.</span> Chiều cao tính theo số tầng tối đa của từng lô.</p>';
+          '<p class="note rot-hint"><span class="m-d">Kéo chuột trên bản đồ để xoay và nghiêng.</span><span class="m-t">Kéo thanh Xoay để quay mô hình.</span> Nhà ở xây 3 đến 5 tầng, các công trình khác theo số tầng tối đa của lô.</p>';
       } else if (st[2].legend === 'el') {
         var tot = EL_META.bands.reduce(function (t, x) { return t + x.area_m2; }, 0);
         html += '<ul class="lg">' + EL_META.bands.map(function (x) {
