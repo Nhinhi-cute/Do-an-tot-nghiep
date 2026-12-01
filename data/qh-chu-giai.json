@@ -1,0 +1,110 @@
+[
+ {
+  "nhom": "NNO",
+  "cn": "Nhóm nhà ở",
+  "c": "#a67c00",
+  "aci": 42,
+  "dt": 39.18,
+  "pc": 34.1,
+  "n": 16
+ },
+ {
+  "nhom": "HHNNOVDV",
+  "cn": "Hỗn hợp nhóm nhà ở và dịch vụ",
+  "c": "#a62900",
+  "aci": 22,
+  "dt": 2.86,
+  "pc": 2.5,
+  "n": 1
+ },
+ {
+  "nhom": "KDV",
+  "cn": "Khu dịch vụ",
+  "c": "#a60000",
+  "aci": 12,
+  "dt": 0.43,
+  "pc": 0.4,
+  "n": 1
+ },
+ {
+  "nhom": "TTTHMN",
+  "cn": "Trường THCS, tiểu học, mầm non",
+  "c": "#804040",
+  "aci": 15,
+  "dt": 1.76,
+  "pc": 1.5,
+  "n": 4
+ },
+ {
+  "nhom": "TDTT",
+  "cn": "Thể dục thể thao",
+  "c": "#008000",
+  "aci": 94,
+  "dt": 1.66,
+  "pc": 1.5,
+  "n": 1
+ },
+ {
+  "nhom": "CXSDCC",
+  "cn": "Cây xanh sử dụng công cộng",
+  "c": "#53a600",
+  "aci": 72,
+  "dt": 14.62,
+  "pc": 12.7,
+  "n": 4
+ },
+ {
+  "nhom": "CXCD",
+  "cn": "Cây xanh chuyên dụng",
+  "c": "#004c39",
+  "aci": 126,
+  "dt": 3.52,
+  "pc": 3.1,
+  "n": 1
+ },
+ {
+  "nhom": "DTTG",
+  "cn": "Di tích, tôn giáo",
+  "c": "#4c0000",
+  "aci": 16,
+  "dt": 0.15,
+  "pc": 0.1,
+  "n": 1
+ },
+ {
+  "nhom": "BDX",
+  "cn": "Đất bãi đỗ xe",
+  "c": "#696969",
+  "aci": 252,
+  "dt": 1.1,
+  "pc": 1.0,
+  "n": 1
+ },
+ {
+  "nhom": "HTKTK",
+  "cn": "Hạ tầng kỹ thuật khác",
+  "c": "#1d1326",
+  "aci": 199,
+  "dt": 6.82,
+  "pc": 5.9,
+  "n": 2
+ },
+ {
+  "nhom": "GT",
+  "cn": "Đất giao thông",
+  "c": "#505050",
+  "aci": 251,
+  "dt": 20.23,
+  "pc": 17.6,
+  "n": 0
+ },
+ {
+  "nhom": "SSKR",
+  "cn": "Sông, suối, kênh, rạch",
+  "c": "#0053a6",
+  "aci": 152,
+  "dt": 22.41,
+  "pc": 19.5,
+  "n": 4
+ }
+]

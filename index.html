@@ -193,6 +193,12 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 .pp { pointer-events: none; }
 .pp b { display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: var(--site); box-shadow: 0 0 0 5px rgba(214, 64, 47, .28), 0 1px 4px rgba(0,0,0,.35); opacity: 0; transition: opacity .25s; }
 .pp.show b { opacity: 1; transition: opacity .6s ease .9s; }
+.card .lg.qh { gap: 4px; font-size: 12.5px; }
+.card .note { margin-top: 8px; font-size: 11.5px; line-height: 1.4; color: #b9c4d6; }
+.lb { pointer-events: none; }
+.lb b { display: block; font: 700 10px/1 var(--font-ui); letter-spacing: .02em; color: #fff; white-space: nowrap; text-shadow: 0 0 2px rgba(10,16,28,.95), 0 0 4px rgba(10,16,28,.9); opacity: 0; transition: opacity .6s ease .5s; }
+body[data-mode="sddat"] .lb b { opacity: 1; }
+body:not(.zin2) .lb.sm b, body:not(.zin1) .lb.md b { opacity: 0 !important; }
 .card .src { margin-top: 10px; font-size: 12px; line-height: 1.45; color: #b9c4d6; }
 .card .todo { margin-top: 10px; font-size: 13px; line-height: 1.5; color: #b9c4d6; }
 .step.short { min-height: 100vh; min-height: 100dvh; }
@@ -390,7 +396,7 @@ body.no-map .layers { display: none; }
   var STEPS = [
     ['hientrang',    '', { cam: 'site', base: 'htlu', lu: 0.7, ln: 1, mask: 0.62, data: 1, legend: 'lu', b3d: 1, pitch: 42 }],
     ['caodo',        'Cao độ tự nhiên trong ranh khu đồ án, chia thành 5 dải.', { cam: 'site', base: 'htel', el: 0.92, ln: 0.35, mask: 0.55, data: 1, legend: 'el', sub: true }, 'Đánh giá cao độ nền hiện trạng'],
-    ['sddat',        'Quy hoạch sử dụng đất của phân khu nổi lên trên nền hiện trạng.',               { cam: 'site',  base: 'plan' }],
+    ['sddat',        '',                                                                              { cam: 'site',  base: 'sdd', data: 2, legend: 'qh', src: 'Nguồn: Bản vẽ quy hoạch sử dụng đất, tỷ lệ 1/2000.' }],
     ['giaothong',    'Mạng lưới giao thông theo tờ bản vẽ số 2.',                                     { cam: 'site',  base: 'plan',  net: 'road' }],
     ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { cam: 'site',  base: 'faded', net: 'grade' }],
     ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { cam: 'site',  base: 'faded', net: 'storm' }],
@@ -426,6 +432,8 @@ body.no-map .layers { display: none; }
   })));
   var HT_LEGEND = [{"cls":"Đất ở (nhóm nhà ở)","color":"#a67c00"},{"cls":"Đất sản xuất công nghiệp","color":"#5300a6"},{"cls":"Đất nông nghiệp","color":"#00ff00"},{"cls":"Đất hạ tầng kỹ thuật khác","color":"#1d1326"},{"cls":"Đất nuôi trồng thủy sản","color":"#0080ff"},{"cls":"Đất trường học","color":"#804040"},{"cls":"Đất di tích, tôn giáo","color":"#4c0000"},{"cls":"Đất nghĩa trang","color":"#5b5b5b"},{"cls":"Đất dịch vụ","color":"#a60000"},{"cls":"Sông, suối","color":"#0053a6"},{"cls":"Đất giao thông","color":"#5b5b5b"}];
   var EL_META = {"bounds":{"w":109.003233,"e":109.014653,"s":11.54205,"n":11.553929},"image":"assets/cao-do-hien-trang.png","size":[1800,1898],"bands":[{"aci":170,"min":-2.21,"max":0.5,"area_m2":270359.18,"color":"#1b4f9c"},{"aci":172,"min":0.5,"max":2.0,"area_m2":622179.14,"color":"#5fa8d3"},{"aci":174,"min":2.0,"max":3.5,"area_m2":219356.56,"color":"#b8e0a3"},{"aci":176,"min":3.5,"max":4.54,"area_m2":34264.23,"color":"#f2e18a"},{"aci":178,"min":4.54,"max":5.09,"area_m2":1455.9,"color":"#d9803a"}]};
+  var QH_LEGEND = [{"nhom":"NNO","cn":"Nhóm nhà ở","c":"#a67c00","aci":42,"dt":39.18,"pc":34.1,"n":16},{"nhom":"HHNNOVDV","cn":"Hỗn hợp nhóm nhà ở và dịch vụ","c":"#a62900","aci":22,"dt":2.86,"pc":2.5,"n":1},{"nhom":"KDV","cn":"Khu dịch vụ","c":"#a60000","aci":12,"dt":0.43,"pc":0.4,"n":1},{"nhom":"TTTHMN","cn":"Trường THCS, tiểu học, mầm non","c":"#804040","aci":15,"dt":1.76,"pc":1.5,"n":4},{"nhom":"TDTT","cn":"Thể dục thể thao","c":"#008000","aci":94,"dt":1.66,"pc":1.5,"n":1},{"nhom":"CXSDCC","cn":"Cây xanh sử dụng công cộng","c":"#53a600","aci":72,"dt":14.62,"pc":12.7,"n":4},{"nhom":"CXCD","cn":"Cây xanh chuyên dụng","c":"#004c39","aci":126,"dt":3.52,"pc":3.1,"n":1},{"nhom":"DTTG","cn":"Di tích, tôn giáo","c":"#4c0000","aci":16,"dt":0.15,"pc":0.1,"n":1},{"nhom":"BDX","cn":"Đất bãi đỗ xe","c":"#696969","aci":252,"dt":1.1,"pc":1.0,"n":1},{"nhom":"HTKTK","cn":"Hạ tầng kỹ thuật khác","c":"#1d1326","aci":199,"dt":6.82,"pc":5.9,"n":2},{"nhom":"GT","cn":"Đất giao thông","c":"#505050","aci":251,"dt":20.23,"pc":17.6,"n":0},{"nhom":"SSKR","cn":"Sông, suối, kênh, rạch","c":"#0053a6","aci":152,"dt":22.41,"pc":19.5,"n":4}];
+  var QH_LOTS = [{"lo":"CX-03","lp":[109.004877,11.543983],"r":111},{"lo":"OM-02","lp":[109.007433,11.551228],"r":118},{"lo":"TXL","lp":[109.006954,11.545761],"r":86},{"lo":"OM-07","lp":[109.012777,11.547253],"r":73},{"lo":"CX-05","lp":[109.009744,11.545934],"r":25},{"lo":"OM-11","lp":[109.011209,11.546809],"r":83},{"lo":"OM-03","lp":[109.010743,11.550285],"r":77},{"lo":"HH","lp":[109.006217,11.549456],"r":46},{"lo":"OM-10","lp":[109.006697,11.547434],"r":50},{"lo":"OM-01","lp":[109.01009,11.552258],"r":56},{"lo":"OHT-02","lp":[109.013006,11.551556],"r":62},{"lo":"OM-05","lp":[109.009395,11.548608],"r":62},{"lo":"OHT-04","lp":[109.00816,11.548514],"r":55},{"lo":"OM-08","lp":[109.013577,11.548866],"r":51},{"lo":"OM-06","lp":[109.010722,11.54882],"r":56},{"lo":"TDTT","lp":[109.009884,11.54714],"r":29},{"lo":"OHT-05","lp":[109.013005,11.548087],"r":23},{"lo":"OHT-03","lp":[109.006299,11.548398],"r":44},{"lo":"CX-01","lp":[109.013368,11.550057],"r":49},{"lo":"GDTH","lp":[109.007188,11.552761],"r":44},{"lo":"BDX-01","lp":[109.009236,11.549805],"r":43},{"lo":"OHT-01","lp":[109.010925,11.551643],"r":25},{"lo":"CX-02","lp":[109.008926,11.547797],"r":32},{"lo":"CX-04","lp":[109.010663,11.544397],"r":24},{"lo":"OM-09","lp":[109.005211,11.547351],"r":14},{"lo":"OM-04","lp":[109.01257,11.55014],"r":28},{"lo":"NMN","lp":[109.006949,11.544053],"r":27},{"lo":"DV","lp":[109.011475,11.551939],"r":31},{"lo":"MN-01","lp":[109.012247,11.551939],"r":22},{"lo":"MN-02","lp":[109.011296,11.548287],"r":22},{"lo":"MN-03","lp":[109.005827,11.547607],"r":17},{"lo":"TG","lp":[109.007421,11.54813],"r":16}];
   var STATE = {
     cover: { cam: 'cover', base: 'cover' },
     ranh:  { cam: 'site',  base: 'none' }
@@ -442,8 +450,9 @@ body.no-map .layers { display: none; }
     cover: { name: 'Ranh khu đồ án',       fill: '#d6402f', fo: 0.30, line: '#d6402f' },
     none:  { name: 'Ranh khu đồ án',       fill: '#d6402f', fo: 0.42, line: '#d6402f' },
     exist: { name: 'Hiện trạng',           fill: '#7c8594', fo: 0.42, line: '#5b6573' },
-    plan:  { name: 'Quy hoạch phân khu',   fill: '#d6402f', fo: 0.46, line: '#d6402f' },
-    faded: { name: 'Quy hoạch (nền nhạt)', fill: '#d6402f', fo: 0.10, line: '#d6402f' },
+    sdd:   { name: 'Quy hoạch sử dụng đất', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 1 },
+    plan:  { name: 'Quy hoạch phân khu',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.55 },
+    faded: { name: 'Quy hoạch (nền nhạt)', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.18 },
     htlu:  { name: 'Hiện trạng: loại đất',      fill: '#7c8594', fo: 0,    line: '#d6402f' },
     htel:  { name: 'Hiện trạng: cao độ nền',    fill: '#7c8594', fo: 0,    line: '#d6402f' }
   };
@@ -486,6 +495,10 @@ body.no-map .layers { display: none; }
         (st[2].photo ? '<figure class="ph pic' + (st[2].tall ? ' tall' : '') + '"><img src="' + st[2].photo + '" alt="' + esc(title) + '" loading="lazy" decoding="async"></figure>' : '');
       if (st[2].legend === 'lu') {
         html += '<ul class="lg two">' + HT_LEGEND.map(function (x) { return '<li><i style="background:' + x.color + '"></i><span>' + esc(x.cls) + '</span><b></b></li>'; }).join('') + '</ul>';
+      } else if (st[2].legend === 'qh') {
+        html += '<ul class="lg qh">' + QH_LEGEND.map(function (x) {
+          return '<li><i style="background:' + x.c + '"></i><span>' + esc(x.cn) + '</span><b>' + fmt(x.dt, 2) + ' ha · ' + fmt(x.pc, 1) + '%</b></li>';
+        }).join('') + '</ul><p class="note">Nét đứt: đất hiện trạng giữ lại và cải tạo. Màu theo Phụ lục I, Thông tư 16/2025/TT-BXD.</p>';
       } else if (st[2].legend === 'el') {
         var tot = EL_META.bands.reduce(function (t, x) { return t + x.area_m2; }, 0);
         html += '<ul class="lg">' + EL_META.bands.map(function (x) {
@@ -659,6 +672,7 @@ body.no-map .layers { display: none; }
       'ht-mau': { type: 'geojson', data: abs('data/hientrang-mau.geojson') },
       'ht-nen': { type: 'geojson', data: abs('data/hientrang-nen.geojson') },
       'ht-nha': { type: 'geojson', data: abs('data/nha-3d.geojson') },
+      qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
       spot: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       'ht-mask': { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[108.4, 11.0], [109.6, 11.0], [109.6, 12.2], [108.4, 12.2], [108.4, 11.0]], ring.slice().reverse()] } } }
@@ -668,6 +682,10 @@ body.no-map .layers { display: none; }
       { id: 'ht-mau-fill', type: 'fill', source: 'ht-mau', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
       { id: 'ht-el', type: 'raster', source: 'ht-el', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 900 }, 'raster-fade-duration': 0 } },
       { id: 'ht-nen-line', type: 'line', source: 'ht-nen', layout: { 'line-join': 'round' }, paint: { 'line-color': '#2b3440', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 17, 0.9], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'qh-road', type: 'fill', source: 'site', paint: { 'fill-color': '#505050', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
+      { id: 'qh-fill', type: 'fill', source: 'qh', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
+      { id: 'qh-line', type: 'line', source: 'qh', filter: ['all', ['==', ['get', 'k'], 'lot'], ['!=', ['get', 'ht'], 1]], paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 17, 1.2], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'qh-line-ht', type: 'line', source: 'qh', filter: ['==', ['get', 'ht'], 1], paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.9, 17, 1.8], 'line-dasharray': [2, 1.5], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'ht-mask', type: 'fill', source: 'ht-mask', paint: { 'fill-color': '#eceeec', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
       { id: 'ht-nha-3d', type: 'fill-extrusion', source: 'ht-nha', layout: { visibility: 'none' }, paint: { 'fill-extrusion-color': '#f3efe8', 'fill-extrusion-height': 0, 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 0.95 } },
       { id: 'ring-fill', type: 'fill', source: 'rings', paint: { 'fill-color': 'rgba(61,81,112,0.05)', 'fill-opacity': 1, 'fill-opacity-transition': { duration: 900 } } },
@@ -788,6 +806,7 @@ body.no-map .layers { display: none; }
       map.getSource('spot').setData(circ ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [circ] } } : { type: 'FeatureCollection', features: [] });
       map.setPaintProperty('spot-line', 'line-opacity', circ ? 1 : 0);
     }
+    function updZoomClass() { try { var z = map.getZoom(); body.classList.toggle('zin1', z >= 15.4); body.classList.toggle('zin2', z >= 16.4); } catch (err) { /* bản đồ chưa sẵn sàng */ } }
     function paintMode(m) {
       var st = STATE[m] || STATE.ranh, cover = st.cam === 'cover' || st.cam === 'wide';
       var bs = BASES[st.base] || BASES.none, net = st.net ? NETS[st.net] : null;
@@ -800,6 +819,12 @@ body.no-map .layers { display: none; }
       map.setPaintProperty('ht-el', 'raster-opacity', st.el || 0);
       map.setPaintProperty('ht-nen-line', 'line-opacity', st.ln || 0);
       map.setPaintProperty('ht-mask', 'fill-opacity', st.mask || 0);
+      var qo = bs.qh || 0;
+      map.setPaintProperty('qh-road', 'fill-opacity', qo * 0.9);
+      map.setPaintProperty('qh-fill', 'fill-opacity', qo * 0.9);
+      map.setPaintProperty('qh-line', 'line-opacity', qo * 0.95);
+      map.setPaintProperty('qh-line-ht', 'line-opacity', qo * 0.95);
+      updZoomClass();
       growBuildings(st.b3d ? 1 : 0);
       setSpot(st.pt);
       Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('active', c.id === 'card-' + m); });
@@ -811,7 +836,7 @@ body.no-map .layers { display: none; }
       if (lay) {
         lay.innerHTML = '<div><i style="background:' + bs.fill + ';opacity:' + Math.max(.35, bs.fo * 1.6) + '"></i>Nền: ' + esc(bs.name) + '</div>' +
           (net ? '<div><i style="background:' + net.color + '"></i>Mạng: ' + esc(net.name) + '</div>' : '') +
-          '<small>' + (st.data ? 'Dữ liệu: bản vẽ hiện trạng' : 'Khung tạm, chưa có dữ liệu bản vẽ') + '</small>';
+          '<small>' + (st.data === 2 ? 'Dữ liệu: bản vẽ quy hoạch' : st.data ? 'Dữ liệu: bản vẽ hiện trạng' : 'Khung tạm, chưa có dữ liệu bản vẽ') + '</small>';
       }
     }
     function setMode(m, instant) {
@@ -906,6 +931,12 @@ body.no-map .layers { display: none; }
         new maplibregl.Marker({ element: el, anchor: 'left', offset: [-4, 0] }).setLngLat([l.lng, l.lat]).addTo(map);
         lmEls.push(el);
       });
+      QH_LOTS.forEach(function (p) {
+        var el = document.createElement('div');
+        el.className = 'lb' + (p.r < 30 ? ' sm' : p.r < 60 ? ' md' : ''); el.innerHTML = '<b>' + esc(p.lo) + '</b>';
+        new maplibregl.Marker({ element: el }).setLngLat(p.lp).addTo(map);
+      });
+      map.on('zoomend', updZoomClass);
       ppEl = document.createElement('div'); ppEl.className = 'pp'; ppEl.innerHTML = '<b></b>';
       ppMarker = new maplibregl.Marker({ element: ppEl }).setLngLat(center).addTo(map);
       var cam = camFor('cover');
