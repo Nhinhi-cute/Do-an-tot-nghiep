@@ -602,7 +602,7 @@ body.no-map .layers { display: none; }
       if (st[2].legend === 'lu') {
         html += '<ul class="lg two">' + HT_LEGEND.map(function (x) { return '<li><i style="background:' + x.color + '"></i><span>' + esc(x.cls) + '</span><b></b></li>'; }).join('') + '</ul>';
       } else if (st[2].legend === 'qh') {
-        html += '<div class="qi" id="qi">' + qiHtml(null) + '</div><ul class="lg key">' + QH_LEGEND.map(function (x) {
+        html += '<ul class="lg key">' + QH_LEGEND.map(function (x) {
           return '<li><i style="background:' + x.c + '"></i><span>' + esc(x.cn) + '</span></li>';
         }).join('') + ROAD_SYMS.map(roadSym).join('') + '</ul>';
       } else if (st[2].legend === 'gt') {
