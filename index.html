@@ -212,6 +212,27 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 .card .lg i.sym.dash::after { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
 .card .lg.key i { width: 12px; height: 12px; }
 .card .lg.key li.wide { grid-column: 1 / -1; }
+
+/* ---- Điện thoại: thẻ thông tin gọn để lộ bản đồ ---- */
+@media (max-width: 759px) {
+  .step { padding-top: 12vh; padding-bottom: 6vh; min-height: 125vh; min-height: 125dvh; }
+  .card { margin-left: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; border-radius: 9px; }
+  .card h2 { font-size: 17px; margin-bottom: 5px; }
+  .card .k { margin-bottom: 4px; font-size: 10px; }
+  .card .lg { margin-top: 8px; gap: 3px; font-size: 12px; }
+  .card .lg.qh { font-size: 11px; gap: 2px 10px; grid-template-columns: 1fr 1fr; }
+  .card .lg.qh li { grid-template-columns: 12px 1fr; }
+  .card .lg.qh li b { display: none; }
+  .card .lg.key { font-size: 11px; gap: 3px 10px; margin-top: 8px; }
+  .card .note { font-size: 10.5px; margin-top: 6px; }
+  .card .qi { margin-top: 8px; padding: 9px 11px; min-height: 96px; }
+  .card .qi .hint, .card .qi dl, .card .qi .hd span { font-size: 12px; }
+  .card .qi .hd b { font-size: 16px; }
+  .card .qi dl { margin-top: 8px; gap: 3px 10px; }
+  .card .ph { margin-top: 8px; }
+  .card .ph.pic { margin-top: 8px; aspect-ratio: 21 / 9; }
+  .card .ph.pic.tall { aspect-ratio: 929 / 1000; width: 46%; }
+}
 .vstage { position: fixed; inset: 0; z-index: 1; background: #0b1220; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; pointer-events: none; }
 .vstage video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vstage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 14, 26, .55) 0%, rgba(8, 14, 26, 0) 55%); }
@@ -233,7 +254,7 @@ body.rot-drag { user-select: none; -webkit-user-select: none; }
 @media (hover: none), (pointer: coarse) { .card .rot { display: flex; } .card .rot-hint .m-d { display: none; } .card .rot-hint .m-t { display: inline; } }
 .step[data-step="sddat"] { pointer-events: none; cursor: pointer; }
 .step[data-step="sddat"] .card { pointer-events: auto; cursor: default; }
-@media (max-width: 600px) { .card .lg.key { grid-template-columns: 1fr; } .card .qi { min-height: 134px; } }
+@media (max-width: 600px) { .card .lg.key.gtk { grid-template-columns: 1fr; } }
 .card .src { margin-top: 10px; font-size: 12px; line-height: 1.45; color: #b9c4d6; }
 .card .todo { margin-top: 10px; font-size: 13px; line-height: 1.5; color: #b9c4d6; }
 .step.short { min-height: 100vh; min-height: 100dvh; }
@@ -270,6 +291,7 @@ body.no-map .layers { display: none; }
 .dl-list { list-style: none; margin: 0; padding: 0; }
 .dl-list li { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid var(--line); font: 500 14.5px/1.35 var(--font-ui); }
 .dl-list label, .dl-all label { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+.dl-list li.gh { padding: 14px 6px 6px; border-bottom: 2px solid var(--line); color: var(--ring); font: 700 11.5px/1.3 var(--font-ui); letter-spacing: .09em; text-transform: uppercase; }
 .dl-list li.off { color: var(--ink-2); }
 .dl-list li.off label { cursor: default; }
 .dl input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--ring); }
@@ -1216,13 +1238,13 @@ body.no-map .layers { display: none; }
     var D = {
       pdf: { label: 'PDF', note: 'Bản vẽ đồ án (PDF).', items: [
         ['Hiện trạng'], ['Giao thông'], ['San nền - thoát nước mưa'], ['Cấp nước'], ['Thoát nước thải'], ['Năng lượng'],
-        ['Viễn thông thụ động'], ['Tổng hợp đường dây, đường ống'], ['Quy hoạch chi tiết 1/500'], ['Chi tiết cấu tạo (bản 1)'], ['Chi tiết cấu tạo (bản 2)'], ['Chuyên đề 1'], ['Chuyên đề 2']] },
+        ['Viễn thông thụ động'], ['Tổng hợp đường dây, đường ống'], ['Quy hoạch chi tiết 1/500', 0, 0, 'g2'], ['Chi tiết cấu tạo (bản 1)', 0, 0, 'g2'], ['Chi tiết cấu tạo (bản 2)', 0, 0, 'g2'], ['Chuyên đề 1', 0, 0, 'g3'], ['Chuyên đề 2', 0, 0, 'g3']] },
       dxf: { label: 'DXF', note: 'Bản vẽ CAD (DXF) để mở bằng AutoCAD hoặc phần mềm tương đương.', items: [
         ['Hiện trạng'], ['Giao thông'], ['San nền - thoát nước mưa'], ['Cấp nước'], ['Thoát nước thải'], ['Năng lượng'],
-        ['Viễn thông thụ động'], ['Tổng hợp đường dây, đường ống'], ['Quy hoạch chi tiết 1/500']] },
+        ['Viễn thông thụ động'], ['Tổng hợp đường dây, đường ống'], ['Quy hoạch chi tiết 1/500', 0, 0, 'g2']] },
       gis: { label: 'GIS', note: 'Dữ liệu không gian đóng gói theo từng phần (geodatabase, nén .zip) để mở bằng ArcGIS hoặc QGIS.', items: [
         ['Giao thông'], ['San nền - thoát nước mưa'], ['Cấp nước'], ['Thoát nước thải'], ['Năng lượng'],
-        ['Viễn thông thụ động'], ['Tổng hợp đường dây, đường ống'], ['Quy hoạch chi tiết 1/500']] }
+        ['Viễn thông thụ động'], ['Tổng hợp đường dây, đường ống'], ['Quy hoạch chi tiết 1/500', 0, 0, 'g2']] }
     };
     var tabs = document.getElementById('dl-tabs'), list = document.getElementById('dl-list');
     if (!tabs || !list) return;
@@ -1239,9 +1261,11 @@ body.no-map .layers { display: none; }
       var d = D[cur];
       Array.prototype.forEach.call(tabs.children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === cur ? 'true' : 'false'); });
       note.textContent = d.note;
+      var GH = { g1: 'Quy hoạch phân khu xây dựng 1/2000', g2: 'Quy hoạch chi tiết 1/500', g3: 'Chuyên đề' }, last = '';
       list.innerHTML = d.items.map(function (it, i) {
-        var ok = avail(it);
-        return '<li class="' + (ok ? '' : 'off') + '"><label><input type="checkbox" data-i="' + i + '"' + (ok ? '' : ' disabled') + (sel[cur][i] ? ' checked' : '') + '> ' + esc(it[0]) + '</label>' +
+        var ok = avail(it), g = it[3] || 'g1', head = '';
+        if (g !== last) { head = '<li class="gh">' + GH[g] + '</li>'; last = g; }
+        return head + '<li class="' + (ok ? '' : 'off') + '"><label><input type="checkbox" data-i="' + i + '"' + (ok ? '' : ' disabled') + (sel[cur][i] ? ' checked' : '') + '> ' + esc(it[0]) + '</label>' +
           (ok ? (it[2] ? '<span class="meta">' + esc(it[2]) + '</span>' : '') + '<span class="badge ok">' + d.label + '</span>' : '<span class="badge">Sắp có</span>') + '</li>';
       }).join('');
       sync();
