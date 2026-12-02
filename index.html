@@ -356,9 +356,10 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
 .stk-l { position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); transform: translateZ(var(--z, 0px)); background: rgba(250, 251, 250, .6); border: 1px solid rgba(22, 32, 44, .28); box-shadow: 0 0 0 rgba(0,0,0,0); transition: opacity .45s ease, box-shadow .45s ease, border-color .45s ease; }
 .stk-l canvas { display: block; width: 100%; height: 100%; }
 .stk-l.f { border-color: #d6402f; box-shadow: 0 16px 30px rgba(20, 30, 45, .28); }
-.stk-nav { position: absolute; right: var(--gutter-r); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.stk-nav button { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 3px 0; border: 0; background: none; cursor: pointer; color: var(--ink-2); font: 600 11px/1.2 var(--font-ui); pointer-events: auto; }
-.stk-nav button span { display: none; max-width: 150px; text-align: right; }
+.stk-nav { position: absolute; right: var(--gutter-r); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content; justify-items: stretch; gap: 6px; }
+.stk-nav li { display: flex; justify-content: flex-end; }
+.stk-nav button { display: flex; align-items: center; justify-content: flex-end; width: 100%; gap: 8px; padding: 3px 0; border: 0; background: none; cursor: pointer; color: var(--ink-2); font: 600 11px/1.2 var(--font-ui); pointer-events: auto; }
+.stk-nav button span { display: none; max-width: 170px; text-align: right; }
 .stk-nav button i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-2); display: grid; place-items: center; font: 700 10px/1 var(--font-ui); font-style: normal; background: var(--paper); }
 .stk-nav button.f { color: var(--ink); }
 .stk-nav button.f i { background: var(--site); border-color: var(--site); color: #fff; }
