@@ -93,6 +93,7 @@ body:not([data-mode="cover"]):not([data-mode="ket"]) .rl, body:not([data-mode="c
 .search-btn, .menu-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(251, 252, 251, .85); color: var(--ink-2); cursor: pointer; font: 500 13px/1.2 var(--font-ui); }
 .search-btn { width: 220px; }
 .menu-btn { display: none; color: var(--ink); font-weight: 600; }
+@media (min-width: 760px) { .top-right { width: min(560px, 46vw); justify-content: space-between; gap: 18px; } .search-btn { flex: none; } .thesis-line { flex: 1; min-width: 0; max-width: none; } }
 .thesis-line { max-width: 340px; text-wrap: balance; text-align: right; font: 600 10.5px/1.4 var(--font-ui); letter-spacing: .07em; }
 .titleblock { margin-left: auto; width: min(560px, 46vw); padding-block: clamp(20px, 7vh, 72px) 24px; text-shadow: 0 0 12px rgba(236, 238, 236, .95), 0 0 3px rgba(236, 238, 236, .9); }
 .kicker { margin: 0 0 12px; font: 600 11px/1.4 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
