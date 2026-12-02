@@ -215,7 +215,7 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 
 /* ---- Điện thoại: thẻ thông tin gọn để lộ bản đồ ---- */
 @media (max-width: 759px) {
-  .step { padding-top: 12vh; padding-bottom: 6vh; min-height: 125vh; min-height: 125dvh; }
+  .step { box-sizing: border-box; align-items: flex-end; padding-top: 0; padding-bottom: 20vh; min-height: 125vh; min-height: 125dvh; }
   .card { margin-left: 0; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; border-radius: 9px; }
   .card h2 { font-size: 17px; margin-bottom: 5px; }
   .card .k { margin-bottom: 4px; font-size: 10px; }
@@ -225,7 +225,7 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
   .card .lg.qh li b { display: none; }
   .card .lg.key { font-size: 11px; gap: 3px 10px; margin-top: 8px; }
   .card .note { font-size: 10.5px; margin-top: 6px; }
-  .card .qi { margin-top: 8px; padding: 9px 11px; min-height: 96px; }
+  .card .qi { margin-top: 8px; padding: 9px 11px; min-height: 60px; }
   .card .qi .hint, .card .qi dl, .card .qi .hd span { font-size: 12px; }
   .card .qi .hd b { font-size: 16px; }
   .card .qi dl { margin-top: 8px; gap: 3px 10px; }
@@ -243,7 +243,6 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
   .card .note { display: none; }
   .card .ph.pic { aspect-ratio: 24 / 9; }
   .card .ph.pic.tall { width: 38%; }
-  .step { padding-top: 8vh; }
 }
 .vstage { position: fixed; inset: 0; z-index: 1; background: #0b1220; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; pointer-events: none; }
 .vstage video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -336,8 +335,7 @@ body.no-map .layers { display: none; }
   .layers { max-width: calc(100vw - 150px); font-size: 11.5px; }
   .card .lg.two { grid-template-columns: 1fr 1fr; column-gap: 10px; row-gap: 4px; font-size: 11.5px; }
   .card .lg.two li { grid-template-columns: 12px 1fr; }
-  .card { margin-left: 0; width: 100%; font-size: 15.5px; }
-  .step { padding: 30vh var(--gutter-r) 4vh var(--gutter-l); }
+  .card { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -904,7 +902,9 @@ body.no-map .layers { display: none; }
       var cardEl = document.getElementById('card-' + m);
       if (cardEl && window.innerWidth < 760 && kind !== 'cover') {
         // Điện thoại: chừa chỗ phía trên thẻ chữ của chính bước này (thẻ nằm quanh 63% chiều cao khi bước ở giữa màn hình).
-        var hh = window.innerHeight, cardTop = hh * 0.63 - cardEl.offsetHeight / 2;
+        var hh = window.innerHeight, stEl = cardEl.closest('.step') || cardEl, cr = cardEl.getBoundingClientRect(), sr = stEl.getBoundingClientRect();
+        // vị trí thẻ khi bước nằm giữa màn hình = giữa màn hình + (tâm thẻ − tâm bước)
+        var cardTop = hh / 2 + ((cr.top + cr.height / 2) - (sr.top + sr.height / 2)) - cr.height / 2;
         pd = { top: pd.top, left: pd.left, right: pd.right, bottom: Math.min(Math.round(hh * 0.6), Math.round(hh - cardTop + 10)) };
       }
       var cam;
