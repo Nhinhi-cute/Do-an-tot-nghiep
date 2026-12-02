@@ -233,6 +233,18 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
   .card .ph.pic { margin-top: 8px; aspect-ratio: 21 / 9; }
   .card .ph.pic.tall { aspect-ratio: 929 / 1000; width: 46%; }
 }
+
+/* Điện thoại nhỏ / màn thấp: thu gọn thêm */
+@media (max-width: 759px) and (max-height: 700px), (max-width: 350px) {
+  .card { padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+  .card h2 { font-size: 15.5px; }
+  .card .lg, .card .lg.key { font-size: 10.5px; gap: 2px 8px; margin-top: 6px; }
+  .card .lg.qh li, .card .lg.key li { gap: 5px; }
+  .card .note { display: none; }
+  .card .ph.pic { aspect-ratio: 24 / 9; }
+  .card .ph.pic.tall { width: 38%; }
+  .step { padding-top: 8vh; }
+}
 .vstage { position: fixed; inset: 0; z-index: 1; background: #0b1220; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; pointer-events: none; }
 .vstage video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vstage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 14, 26, .55) 0%, rgba(8, 14, 26, 0) 55%); }
