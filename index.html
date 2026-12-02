@@ -194,7 +194,7 @@ body.past.at-article .layers { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .card .ph.pic { opacity: 1; transform: none; transition: none; } }
 .card .ph.pic img { object-position: 50% 30%; }
 .pp { pointer-events: none; }
-.pp b { display: block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #fff; background: var(--site); box-shadow: 0 0 0 3px rgba(214, 64, 47, .28), 0 1px 4px rgba(0,0,0,.35); opacity: 0; transition: opacity .25s; }
+.pp b { display: block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; background: var(--site); box-shadow: 0 0 0 3px rgba(214, 64, 47, .28), 0 1px 4px rgba(0,0,0,.35); opacity: 0; transition: opacity .25s; }
 .pp.show b { opacity: 1; transition: opacity .6s ease .9s; }
 .card .lg.qh { gap: 4px; font-size: 12.5px; }
 .card .note { margin-top: 8px; font-size: 11.5px; line-height: 1.4; color: #b9c4d6; }
@@ -1054,7 +1054,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       var key = wide ? 'wide' : pt ? pt.join(',') : '';
       if (key === curSpot) return;
       curSpot = key;
-      var circ = pt && !wide ? circleRing(pt, 130, 72) : null;
+      var circ = pt && !wide ? circleRing(pt, 85, 72) : null;
       var hole = wide ? circleRing(center, RINGS_KM[RINGS_KM.length - 1] * 1000, 120) : (circ || siteRing.slice().reverse());
       map.getSource('ht-mask').setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [WORLD, hole] } });
       map.getSource('spot').setData(circ ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [circ] } } : { type: 'FeatureCollection', features: [] });
