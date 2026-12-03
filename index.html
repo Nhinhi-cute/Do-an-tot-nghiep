@@ -545,14 +545,14 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     ['sddat',        '',                                                                              { cam: 'site',  base: 'sdd', data: 2, legend: 'qh', src: 'Nguồn: Bản vẽ quy hoạch sử dụng đất, tỷ lệ 1/2000.' }],
     ['kh3d',         'Các khối nhà mọc lên theo tầng cao và mật độ xây dựng quy định cho từng lô đất.', { cam: 'orbit', base: 'sdd3', data: 2, legend: 'k3d', k3d: 1, pitch: 58, src: 'Mô hình khối minh họa dựng từ chỉ tiêu quy hoạch, không phải thiết kế kiến trúc.' }],
     ['giaothong',    'Mạng lưới giao thông trong khu đồ án: tim đường, lòng đường, hè đường và dải phân cách. Các thông tin khác về giao thông sẽ được bổ sung.', { nobase: 1, cam: 'site', base: 'gt', data: 2, legend: 'gt', src: 'Nguồn: Bản vẽ quy hoạch, tỷ lệ 1/2000.' }],
-    ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { nobase: 1, cam: 'site',  base: 'faded', net: 'grade' }],
-    ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { nobase: 1, cam: 'site',  base: 'faded', net: 'storm' }],
-    ['capnuoc',      'Mạng lưới cấp nước.',                                                           { nobase: 1, cam: 'site',  base: 'faded', net: 'water' }],
-    ['thuyluc',      'Hai sơ đồ thủy lực 24 giờ, có cháy và không cháy, chạy cùng một đồng hồ.',      { nobase: 1, cam: 'close', base: 'faded', net: 'water' }],
-    ['thoatnuocthai','Mạng lưới thoát nước thải.',                                                    { nobase: 1, cam: 'site',  base: 'faded', net: 'waste' }],
-    ['capdien',      'Mạng lưới cấp điện.',                                                           { nobase: 1, cam: 'site',  base: 'faded', net: 'power' }],
-    ['thongtin',     'Mạng lưới thông tin liên lạc thụ động.',                                        { nobase: 1, cam: 'site',  base: 'faded', net: 'tele' }],
-    ['tonghop',      'Các mạng đường dây, đường ống xếp chồng theo lớp.',                             { nobase: 1, cam: 'site',  base: 'faded', net: 'all' }],
+    ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'grade' }],
+    ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'storm' }],
+    ['capnuoc',      'Mạng lưới cấp nước.',                                                           { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'water' }],
+    ['thuyluc',      'Hai sơ đồ thủy lực 24 giờ, có cháy và không cháy, chạy cùng một đồng hồ.',      { nobase: 1, cam: 'close', base: 'nenbase', nen: 1, net: 'water' }],
+    ['thoatnuocthai','Mạng lưới thoát nước thải.',                                                    { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'waste' }],
+    ['capdien',      'Mạng lưới cấp điện.',                                                           { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'power' }],
+    ['thongtin',     'Mạng lưới thông tin liên lạc thụ động.',                                        { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'tele' }],
+    ['tonghop',      'Các mạng đường dây, đường ống xếp chồng theo lớp.',                             { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'all' }],
     ['nut',          'Nút điển hình và xử lý giao cắt giữa các mạng.',                                { nobase: 1, cam: 'close', base: 'faded', net: 'all' }],
     ['chitiet500',   'Thiết kế chi tiết chiếu sáng tỷ lệ 1/500 cho khu dân cư 10,07 ha.',            { nobase: 1, cam: 'close', base: 'faded', net: 'light' }],
     ['captao',       'Chi tiết cấu tạo mạng lưới.',                                                   { nobase: 1, cam: 'close', base: 'faded', net: 'all', article: 1 }],
@@ -603,6 +603,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     sdd3:  { name: 'Mô hình khối nhà 3D',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.92, mask: 0.8, ground3d: 1 },
     gt:    { name: 'Quy hoạch giao thông',  fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.28, gt: 1, road: 1, mask: 0.8 },
     plan:  { name: 'Quy hoạch phân khu',   fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.55, mask: 0.72 },
+    nenbase: { name: 'Nền bản vẽ quy hoạch giao thông', fill: '#a67c00', fo: 0, line: '#d6402f', qh: 0, mask: 0.72 },
     faded: { name: 'Quy hoạch (nền nhạt)', fill: '#a67c00', fo: 0,    line: '#d6402f', qh: 0.18, mask: 0.72 },
     htlu:  { name: 'Hiện trạng: loại đất',      fill: '#7c8594', fo: 0,    line: '#d6402f' },
     htel:  { name: 'Hiện trạng: cao độ nền',    fill: '#7c8594', fo: 0,    line: '#d6402f' }
@@ -619,6 +620,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     backup: { name: 'Năng lượng dự phòng', color: '#0f7b5f' },
     all:    { name: 'Tổng hợp các mạng',   color: '#16202c' }
   };
+  var EMPTY_FC = { type: 'FeatureCollection', features: [] };
   var BASE_STYLE_URL = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -833,6 +835,8 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
       q3d: { type: 'geojson', data: abs('data/qh-3d.geojson') },
       gt: { type: 'geojson', data: abs('data/qh-giao-thong.geojson') },
+      nenh: { type: 'geojson', data: EMPTY_FC },
+      nenl: { type: 'geojson', data: EMPTY_FC },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
       spot: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       'ht-mask': { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[108.4, 11.0], [109.6, 11.0], [109.6, 12.2], [108.4, 12.2], [108.4, 11.0]], ring.slice().reverse()] } } }
@@ -862,6 +866,9 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       { id: 'ring-pulse', type: 'line', source: 'pulse', paint: { 'line-color': 'rgba(61,81,112,1)', 'line-width': 1.6, 'line-opacity': ['get', 'o'] } },
       { id: 'site-glow', type: 'line', source: 'site', paint: { 'line-color': '#d6402f', 'line-color-transition': { duration: 900 }, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 15, 12], 'line-blur': 5, 'line-opacity': 0, 'line-opacity-transition': { duration: 1200 } } },
       { id: 'site-fill', type: 'fill', source: 'site', paint: { 'fill-color': '#d6402f', 'fill-color-transition': { duration: 900 }, 'fill-opacity': 0, 'fill-opacity-transition': { duration: 1200 } } },
+      { id: 'nen-hatch', type: 'line', source: 'nenh', paint: { 'line-color': ['get', 'c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 16, 0.55, 18, 0.9], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'nen-line', type: 'line', source: 'nenl', filter: ['!=', ['get', 'lt'], 'CENTER'], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 16, 0.8, 18, 1.3], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'nen-tim', type: 'line', source: 'nenl', filter: ['==', ['get', 'lt'], 'CENTER'], paint: { 'line-color': ['get', 'c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.6, 18, 1.4], 'line-dasharray': [8, 2, 1.5, 2], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'spot-line', type: 'line', source: 'spot', paint: { 'line-color': '#d6402f', 'line-width': 2, 'line-opacity': 0, 'line-opacity-transition': { duration: 700 } } },
       { id: 'site-line', type: 'line', source: 'site', layout: { 'line-join': 'round' }, paint: { 'line-color': '#d6402f', 'line-color-transition': { duration: 900 }, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.6, 15, 3], 'line-opacity': 0, 'line-opacity-transition': { duration: 1200 } } }
     ];
@@ -1048,6 +1055,14 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       });
       window.__orbit = orb;
     }
+    var nenLoaded = false;
+    // Nền bản vẽ (DXF): nạp một lần khi bước đầu tiên cần tới; hatch được dựng lại thành nét thật nên giữ nguyên kiểu mẫu.
+    function ensureNen() {
+      if (nenLoaded) return; nenLoaded = true;
+      [['nenh', 'data/nen-gt-hatch.geojson'], ['nenl', 'data/nen-gt-nets.geojson']].forEach(function (a) {
+        fetch(new URL(a[1], location.href).href).then(function (r) { return r.json(); }).then(function (j) { var sc = map.getSource(a[0]); if (sc) sc.setData(j); }).catch(function () { nenLoaded = false; });
+      });
+    }
     var WORLD = [[106, 9], [112, 9], [112, 14], [106, 14], [106, 9]];
     function setSpot(pt, wide) {
       // wide: bìa và phần kết, phủ mờ nền bản đồ và chữ ngoài vòng 15 km.
@@ -1144,6 +1159,10 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       var qo = bs.qh || 0, go = bs.gt != null ? bs.gt : qo, ro = bs.road != null ? bs.road : qo;
       map.setPaintProperty('qh-road', 'fill-opacity', ro);
       map.setPaintProperty('qh-fill', 'fill-opacity', qo);
+      if (st.nen) ensureNen();
+      map.setPaintProperty('nen-hatch', 'line-opacity', st.nen ? 0.95 : 0);
+      map.setPaintProperty('nen-line', 'line-opacity', st.nen ? 0.9 : 0);
+      map.setPaintProperty('nen-tim', 'line-opacity', st.nen ? 0.9 : 0);
       // Bước 3D: đất xây dựng chuyển sang nền be nhạt để nhà trắng mái cam nổi lên; cây xanh và mặt nước giữ màu.
       map.setPaintProperty('qh-fill', 'fill-color', bs.ground3d ? ['match', ['get', 'nhom'], ['NNO', 'HHNNOVDV', 'KDV', 'TTTHMN', 'TDTT', 'HTKTK', 'BDX', 'DTTG'], '#d8d1c2', ['get', 'c']] : ['get', 'c']);
       map.setPaintProperty('qh-line', 'line-opacity', qo * 0.95);
