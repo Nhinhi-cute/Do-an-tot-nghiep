@@ -379,7 +379,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
 @media (max-width: 759px) { .stk-nav { right: 6px; } }
 </style>
 
-<div class="vstage" id="vstage" aria-hidden="true"><video id="vid" muted loop playsinline preload="none"><source src="assets/phoi-canh-v7-1080.mp4" type="video/mp4"><source src="assets/phoi-canh.webm" type="video/webm"></video></div>
+<div class="vstage" id="vstage" aria-hidden="true"><video id="vid" muted loop playsinline preload="none"><source src="assets/phoi-canh-v8-1080.mp4" type="video/mp4"><source src="assets/phoi-canh.webm" type="video/webm"></video></div>
 <div id="map" role="img" aria-label="Bản đồ vị trí khu đất và các vòng bán kính 5, 10, 15 km"></div>
 
 <aside class="legend" id="legend" aria-label="Chú giải">
@@ -1012,14 +1012,14 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       map.jumpTo({ bearing: orb.b });
       var r = $('rot'); if (r && !r.matches(':active')) r.value = Math.round(((orb.b % 360) + 360) % 360);
     }
-    // Video phối cảnh (dựng bằng Lumion hoặc D5): đặt file assets/phoi-canh-v7-1080.mp4 (hoặc .webm) là trang tự dùng video thay cho mô hình tương tác.
+    // Video phối cảnh (dựng bằng Lumion hoặc D5): đặt file assets/phoi-canh-v8-1080.mp4 (hoặc .webm) là trang tự dùng video thay cho mô hình tương tác.
     var vidEl = $('vid');
     // Màn hình lớn (từ 2560 px thật, máy tính, không bật tiết kiệm dữ liệu): dùng bản 4K; còn lại dùng bản 1080p nhẹ hơn.
     (function () {
       try {
         var c = navigator.connection || {}, big = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 2560 && window.innerWidth >= 1100;
         if (vidEl && big && !c.saveData && !/2g/.test(c.effectiveType || '') && !matchMedia('(pointer:coarse)').matches) {
-          var sr = vidEl.querySelector('source'); if (sr) sr.src = 'assets/phoi-canh-v7-4k.mp4';
+          var sr = vidEl.querySelector('source'); if (sr) sr.src = 'assets/phoi-canh-v8-4k.mp4';
         }
       } catch (e) {}
     })();
