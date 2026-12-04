@@ -812,6 +812,13 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       .catch(function () { clearTimeout(to); return null; });
   }
 
+  // Nhóm lớp dựng theo yêu cầu: nền bản vẽ DXF (hơn 127 nghìn điểm) và hiện trạng (loại đất, đường nét).
+  var LAZY = {
+    nen: ['nen-hatch', 'nen-fine', 'nen-line', 'nen-tim'],
+    ht: ['ht-mau-fill', 'ht-nen-line']
+  };
+  var LAZY_OF = {};
+  Object.keys(LAZY).forEach(function (g) { LAZY[g].forEach(function (id) { LAZY_OF[id] = g; }); });
   function ringsFC(p) {
     var feats = [];
     RINGS_KM.forEach(function (km, i) {
@@ -873,6 +880,8 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       { id: 'spot-line', type: 'line', source: 'spot', paint: { 'line-color': '#d6402f', 'line-width': 2, 'line-opacity': 0, 'line-opacity-transition': { duration: 700 } } },
       { id: 'site-line', type: 'line', source: 'site', layout: { 'line-join': 'round' }, paint: { 'line-color': '#d6402f', 'line-color-transition': { duration: 900 }, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.6, 15, 3], 'line-opacity': 0, 'line-opacity-transition': { duration: 1200 } } }
     ];
+    // Lớp nặng chỉ dựng khi bước cần tới (xem setGroup): lúc đầu để ẩn hẳn để bản đồ không phải xử lý dữ liệu chưa dùng.
+    layers.forEach(function (l) { if (LAZY_OF[l.id]) l.layout = Object.assign({}, l.layout, { visibility: 'none' }); });
     if (base) {
       var s = Object.assign({}, base);
       s.sources = Object.assign({}, base.sources, sources);
@@ -970,7 +979,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       if (cam) { cam.pitch = kind === 'orbit' ? 0 : (STATE[m] || {}).pitch || 0; cam.bearing = 0; if (cam.pitch) cam.zoom += 0.12; }
       return cam;
     }
-    var bK = 0, bRAF = 0;
+    var bK = 0, bRAF = 0, COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
     function growBuildings(to) {
       if (!map.getLayer('ht-nha-3d')) return;
       cancelAnimationFrame(bRAF);
@@ -978,6 +987,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       if (to) map.setLayoutProperty('ht-nha-3d', 'visibility', 'visible');
       (function step(now) {
         var q = Math.min(1, ((now || performance.now()) - t0) / dur);
+        if (COARSE && q < 1 && now && now - (step.l || 0) < 33) { bRAF = requestAnimationFrame(step); return; } step.l = now;
         bK = from + (to - from) * (1 - Math.pow(1 - q, 3));
         map.setPaintProperty('ht-nha-3d', 'fill-extrusion-height', ['*', ['get', 'h'], bK]);
         if (q < 1) bRAF = requestAnimationFrame(step);
@@ -992,6 +1002,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       if (to) { map.setLayoutProperty('qh-3d', 'visibility', 'visible'); map.setLayoutProperty('qh-3d-roof', 'visibility', 'visible'); }
       (function step(now) {
         var q = Math.min(1, ((now || performance.now()) - t0) / dur);
+        if (COARSE && q < 1 && now && now - (step.l || 0) < 33) { k3RAF = requestAnimationFrame(step); return; } step.l = now;
         k3K = from + (to - from) * (to ? 1 - Math.pow(1 - q, 2) : q);
         // Mỗi khối có độ trễ riêng (thuộc tính d), nên các khối mọc lần lượt theo một làn sóng quét qua khu đất.
         var E = ['*', ['get', 'h'], ['max', 0, ['min', 1, ['-', ['*', k3K, 1.8], ['get', 'd']]]]];
@@ -1069,9 +1080,18 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     // Nền bản vẽ (DXF): nạp một lần khi bước đầu tiên cần tới; hatch được dựng lại thành nét thật nên giữ nguyên kiểu mẫu.
     function ensureNen() {
       if (nenLoaded) return; nenLoaded = true;
+      // Đưa địa chỉ cho bản đồ để luồng nền tự tải và đọc: không đọc JSON 3 MB trên luồng chính (gây khựng khi vào bước).
       [['nenh', 'data/nen-gt-hatch.geojson?v=4'], ['nenl', 'data/nen-gt-nets.geojson?v=4']].forEach(function (a) {
-        fetch(new URL(a[1], location.href).href).then(function (r) { return r.json(); }).then(function (j) { var sc = map.getSource(a[0]); if (sc) sc.setData(j); }).catch(function () { nenLoaded = false; });
+        var sc = map.getSource(a[0]); if (sc) sc.setData(new URL(a[1], location.href).href);
       });
+    }
+    // Bật hoặc tắt một nhóm lớp nặng. Tắt thì chờ hết hiệu ứng mờ dần (1,1 giây) rồi mới ẩn hẳn.
+    var grpOn = {}, grpTimer = {};
+    function setGroup(g, on) {
+      if (grpOn[g] === on) return;
+      grpOn[g] = on; clearTimeout(grpTimer[g]);
+      var apply = function () { LAZY[g].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); }); };
+      if (on || reduce) apply(); else grpTimer[g] = setTimeout(function () { if (grpOn[g] === false) apply(); }, 1100);
     }
     var WORLD = [[106, 9], [112, 9], [112, 14], [106, 14], [106, 9]];
     function setSpot(pt, wide) {
@@ -1170,6 +1190,8 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       map.setPaintProperty('qh-road', 'fill-opacity', ro);
       map.setPaintProperty('qh-fill', 'fill-opacity', qo);
       if (st.nen) ensureNen();
+      setGroup('nen', !!st.nen);
+      setGroup('ht', !!((st.lu || 0) > 0 || (st.ln || 0) > 0));
       map.setPaintProperty('nen-hatch', 'line-opacity', st.nen ? 0.95 : 0);
       map.setPaintProperty('nen-fine', 'line-opacity', st.nen ? 0.95 : 0);
       map.setPaintProperty('nen-line', 'line-opacity', st.nen ? 0.9 : 0);
@@ -1220,13 +1242,14 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     function setRings() { map.getSource('rings').setData(ringsFC(prog)); }
 
     var T = { rings: [[700, 2000], [1500, 2800], [2300, 3600]], siteLabel: 1800, landmarks: 4000, end: 5600 };
+    var lastRing = 0;
     function tick(now) {
       var t = now - introStart;
       RINGS_KM.forEach(function (km, i) {
         prog[i] = easeOut(clamp01((t - T.rings[i][0]) / (T.rings[i][1] - T.rings[i][0])));
         if (prog[i] >= 1) ringEls[i].classList.add('on');
       });
-      setRings();
+      if (now - lastRing >= 33 || t >= T.end) { lastRing = now; setRings(); }
       if (t > T.siteLabel) siteEl.classList.add('on');
       lmEls.forEach(function (el, i) { if (t > T.landmarks + i * 250) el.classList.add('on'); });
       if (t < T.end) introRAF = requestAnimationFrame(tick); else finishIntro(false);
@@ -1235,7 +1258,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     var PERIOD = 13000, WAVE = 8500, pulseRAF = 0, pulseT0 = 0, lastPulse = 0;
     function pulseFrame(now) {
       pulseRAF = requestAnimationFrame(pulseFrame);
-      if (now - lastPulse < 40) return;
+      if (now - lastPulse < 66) return;
       lastPulse = now;
       var on = (mode === 'cover' || mode === 'ket') && !document.hidden;
       var src = map.getSource('pulse');
@@ -1248,7 +1271,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
         if (q <= 0 || q >= 1) return;
         var e = 1 - Math.pow(1 - q, 2);
         feats.push({ type: 'Feature', properties: { o: 0.5 * Math.sin(Math.PI * q) },
-          geometry: { type: 'Polygon', coordinates: [circleRing(center, RINGS_KM[RINGS_KM.length - 1] * 1000 * e, 96)] } });
+          geometry: { type: 'Polygon', coordinates: [circleRing(center, RINGS_KM[RINGS_KM.length - 1] * 1000 * e, 64)] } });
       });
       src.setData({ type: 'FeatureCollection', features: feats });
     }
