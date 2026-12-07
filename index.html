@@ -79,10 +79,9 @@ body:not([data-mode="cover"]):not([data-mode="ket"]) .rl, body:not([data-mode="c
 
 .rd { display: block; padding: 0; font: 600 9px/1 var(--font-ui); letter-spacing: .02em; color: #1a2230; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
 .rd small { font: 500 8px/1 var(--font-ui); color: #3a4658; }
-body[data-mode="phancap"] .rd, body[data-mode="sddat"] .rd { opacity: 1; visibility: visible; transition: opacity .6s ease .5s; }
+body[data-mode="sddat"] .rd { opacity: 1; visibility: visible; transition: opacity .6s ease .5s; }
 /* Bước quy hoạch sử dụng đất: chỉ ghi tên tuyến, chữ nhỏ, nền mờ để không che các lô đất. */
-.rdn { }
-body[data-mode="phancap"] .rdn { opacity: 0; visibility: hidden; }
+.flw { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
 .kv { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
 .kv b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #1d2b44; color: #fff; font: 700 11px/1 var(--font-ui); border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .kv small { font: 600 9px/1 var(--font-ui); color: #1a2230; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
@@ -564,8 +563,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     ['caodo',        'Cao độ tự nhiên trong ranh khu đồ án, chia thành 5 dải.', { cam: 'site', base: 'htel', el: 0.92, ln: 0.35, mask: 0.55, data: 1, legend: 'el', sub: true }, 'Đánh giá cao độ nền hiện trạng'],
     ['sddat',        '',                                                                              { cam: 'site',  base: 'sdd', data: 2, legend: 'qh', src: 'Nguồn: Bản vẽ quy hoạch sử dụng đất, tỷ lệ 1/2000.' }],
     ['kh3d',         'Các khối nhà mọc lên theo tầng cao và mật độ xây dựng quy định cho từng lô đất.', { cam: 'orbit', base: 'sdd3', data: 2, legend: 'k3d', k3d: 1, pitch: 58, src: 'Mô hình khối minh họa dựng từ chỉ tiêu quy hoạch, không phải thiết kế kiến trúc.' }],
-    ['giaothong',    'Mạng lưới giao thông trong khu đồ án: tim đường, lòng đường, hè đường và dải phân cách. Các thông tin khác về giao thông sẽ được bổ sung.', { nobase: 1, cam: 'site', base: 'gt', data: 2, legend: 'gt', src: 'Nguồn: Bản vẽ quy hoạch, tỷ lệ 1/2000.' }],
-    ['phancap',      'Mạng lưới đường chia ba cấp theo chức năng: đô thị, khu vực và nội bộ phân khu. Bề rộng dải màu vẽ theo đúng lộ giới.', { nobase: 1, cam: 'site', base: 'gtcap', data: 2, legend: 'cap', cap: 1, sub: true, src: 'Nguồn: Quy hoạch chung phường Phan Rang - Tháp Chàm (cũ) đến năm 2040; phân cấp theo Bảng 5, Mục 7.1.4, TCVN 13592:2022.' }, 'Phân cấp mạng lưới đường'],
+    ['phancap',      'Mạng lưới đường thiết kế chia ba cấp theo chức năng: đô thị, khu vực và nội bộ phân khu. Bề rộng dải màu vẽ theo đúng lộ giới; các chấm chạy trên đường là phương tiện, mật độ theo lưu lượng đã tính.', { nobase: 1, cam: 'site', base: 'gtcap', data: 2, legend: 'cap', cap: 1, flow: 1, src: 'Nguồn: Quy hoạch chung phường Phan Rang - Tháp Chàm (cũ) đến năm 2040; phân cấp theo Bảng 5, Mục 7.1.4, TCVN 13592:2022.' }],
     ['sannen',       'Màu nền quy hoạch hạ xuống để thể hiện cao độ nền và hướng thoát nước.',        { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'grade' }],
     ['thoatnuocmua', 'Mạng lưới thoát nước mưa. Nền khu đất giữ nguyên, chỉ mạng lưới thay đổi.',    { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'storm' }],
     ['capnuoc',      'Mạng lưới cấp nước.',                                                           { nobase: 1, cam: 'site',  base: 'nenbase', nen: 1, net: 'water' }],
@@ -884,7 +882,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
       q3d: { type: 'geojson', data: abs('data/qh-3d.geojson') },
       gt: { type: 'geojson', data: abs('data/qh-giao-thong.geojson') },
-      cap: { type: 'geojson', data: abs('data/gt-tuyen.geojson?v=3') },
+      cap: { type: 'geojson', data: abs('data/gt-tuyen.geojson?v=4') },
       nenh: { type: 'geojson', data: EMPTY_FC },
       nenl: { type: 'geojson', data: EMPTY_FC },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
@@ -1214,6 +1212,72 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       showQh(pickQh(ll.lng, ll.lat));
     });
     fetch(new URL('data/qh-sdd.geojson', location.href).href).then(function (r) { return r.json(); }).then(function (j) { QHF = j.features; }).catch(function () {});
+    // Hạt xe chạy trên các đoạn đường có tính toán (data/gt-dong.json), chỉ chạy khi bước đang hiện.
+    var FLW = { links: null, parts: [], on: false, raf: 0, last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1, off: 0 };
+    var FLW_COL = ['#12233f', '#ffffff', '#d6402f', '#59b86a'], FLW_R = [1.7, 1, 2.2, 0.9], FLW_V = { 1: 11, 2: 8.5, 3: 6.5 }, FLW_LG = { 1: 44, 2: 27, 3: 18 };
+    function flowLoad() {
+      if (FLW.links !== null) return; FLW.links = [];
+      fetch(new URL('data/gt-dong.json?v=1', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
+        FLW.links = j.links.map(function (l) {
+          var c = l.c, cum = [0], k, la = Math.cos(c[0][1] * Math.PI / 180);
+          for (k = 1; k < c.length; k++) cum.push(cum[k - 1] + Math.hypot((c[k][0] - c[k - 1][0]) * 111320 * la, (c[k][1] - c[k - 1][1]) * 110574));
+          return { c: c, cum: cum, len: cum[cum.length - 1], n: l.n, m: l.m, cap: l.cap };
+        });
+        FLW.parts = [];
+        FLW.links.forEach(function (l, li) {
+          for (var q = 0; q < l.n; q++) {
+            var u = Math.random(), t = 0, acc = l.m[0]; while (u > acc && t < 3) { t++; acc += l.m[t]; }
+            FLW.parts.push({ li: li, s: Math.random() * l.len, d: q % 2 ? 1 : -1, v: FLW_V[l.cap] * (0.75 + Math.random() * 0.5), t: t, o: 0.55 + Math.random() * 0.45 });
+          }
+        });
+        if (FLW.on) flowStart();
+      }).catch(function () {});
+    }
+    function flowSize() {
+      var c = map.getContainer(); FLW.dpr = Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2);
+      FLW.w = c.clientWidth; FLW.h = c.clientHeight; FLW.cv.width = Math.round(FLW.w * FLW.dpr); FLW.cv.height = Math.round(FLW.h * FLW.dpr);
+      FLW.cv.style.width = FLW.w + 'px'; FLW.cv.style.height = FLW.h + 'px';
+    }
+    function flowDraw(dt) {
+      var ctx = FLW.ctx, z = map.getZoom(), mpp = 153380 / Math.pow(2, z), rb = Math.max(1.3, Math.min(4.2, 1.5 + (z - 14) * 0.55));
+      ctx.setTransform(FLW.dpr, 0, 0, FLW.dpr, 0, 0); ctx.clearRect(0, 0, FLW.w, FLW.h);
+      FLW.parts.forEach(function (p) {
+        var l = FLW.links[p.li]; if (!l) return;
+        p.s += p.d * p.v * dt; if (p.s > l.len) p.s -= l.len; else if (p.s < 0) p.s += l.len;
+        var k = 1; while (k < l.cum.length - 1 && l.cum[k] < p.s) k++;
+        var seg = l.cum[k] - l.cum[k - 1], f = seg ? (p.s - l.cum[k - 1]) / seg : 0, a = l.c[k - 1], b = l.c[k];
+        var P = map.project([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]), A = map.project(a), B = map.project(b);
+        var tx = B.x - A.x, ty = B.y - A.y, tl = Math.hypot(tx, ty) || 1, side = Math.min(14, Math.max(1.5, FLW_LG[l.cap] / mpp * 0.2)) * (p.d > 0 ? 1 : -1) * p.o;
+        var x = P.x - ty / tl * side, y = P.y + tx / tl * side;
+        if (x < -10 || y < -10 || x > FLW.w + 10 || y > FLW.h + 10) return;
+        ctx.beginPath(); ctx.arc(x, y, rb * FLW_R[p.t], 0, 6.2832); ctx.fillStyle = FLW_COL[p.t]; ctx.fill();
+        if (p.t === 0 || p.t === 2) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke(); }
+        else { ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(20,30,50,.45)'; ctx.stroke(); }
+      });
+    }
+    function flowTick(ts) {
+      if (!FLW.on) return; FLW.raf = requestAnimationFrame(flowTick);
+      if (document.hidden) { FLW.last = ts; return; }
+      var gap = ts - FLW.last; if (COARSE && gap < 33) return;
+      FLW.last = ts; flowDraw(Math.min(gap, 80) / 1000);
+    }
+    function flowStart() {
+      if (!FLW.cv || !FLW.parts.length || FLW.raf) return;
+      flowSize(); FLW.last = performance.now();
+      if (reduce) { flowDraw(0); return; }
+      FLW.raf = requestAnimationFrame(flowTick);
+    }
+    function flowSet(on) {
+      if (on === FLW.on) return; FLW.on = on;
+      if (!FLW.cv) {
+        FLW.cv = document.createElement('canvas'); FLW.cv.className = 'flw';
+        map.getCanvasContainer().appendChild(FLW.cv); FLW.ctx = FLW.cv.getContext('2d');
+        map.on('resize', function () { if (FLW.on) flowSize(); });
+        map.on('move', function () { if (FLW.on && reduce) flowDraw(0); });
+      }
+      if (on) { FLW.cv.style.opacity = 1; flowLoad(); flowStart(); }
+      else { FLW.cv.style.opacity = 0; clearTimeout(FLW.off); FLW.off = setTimeout(function () { if (!FLW.on) { cancelAnimationFrame(FLW.raf); FLW.raf = 0; } }, 800); }
+    }
     function paintMode(m) {
       var st = STATE[m] || STATE.ranh, cover = st.cam === 'cover' || st.cam === 'wide';
       var bs = BASES[st.base] || BASES.none, net = st.net ? NETS[st.net] : null;
@@ -1237,6 +1301,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       if (st.nen) ensureNen();
       setGroup('nen', !!st.nen);
       setGroup('cap', !!st.cap);
+      flowSet(!!st.flow);
       map.setPaintProperty('cap-case', 'line-opacity', st.cap ? 0.9 : 0);
       map.setPaintProperty('cap-band', 'line-opacity', st.cap ? 0.9 : 0);
       setGroup('ht', !!((st.lu || 0) > 0 || (st.ln || 0) > 0));
@@ -1370,7 +1435,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       ppEl = document.createElement('div'); ppEl.className = 'pp'; ppEl.innerHTML = '<b></b>';
       ppMarker = new maplibregl.Marker({ element: ppEl }).setLngLat(center).addTo(map);
       // Nhãn tên tuyến (bước phân cấp đường): chỉ hiện khi body[data-mode="phancap"].
-      fetch(new URL('data/gt-tuyen.geojson?v=3', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
+      fetch(new URL('data/gt-tuyen.geojson?v=4', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
         j.features.forEach(function (f) {
           var p = f.properties; if (!p.ten || !p.ml) return;
           var el = mk('rd rd' + p.cap + (p.tinh ? '' : ' rdn'), esc(p.ten) + '<small> · ' + p.lg + ' m</small>');
