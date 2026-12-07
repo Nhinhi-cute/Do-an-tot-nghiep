@@ -1209,7 +1209,8 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     fetch(new URL('data/qh-sdd.geojson', location.href).href).then(function (r) { return r.json(); }).then(function (j) { QHF = j.features; }).catch(function () {});
     // Hạt xe chạy trên các đoạn đường có tính toán (data/gt-dong.json), chỉ chạy khi bước đang hiện.
     var FLW = { links: null, parts: [], on: false, raf: 0, last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1, off: 0 };
-    var ZONES = [[1, 109.008297, 11.551388, 3041], [2, 109.011309, 11.551387, 1137], [3, 109.012908, 11.551182, 927], [4, 109.00807, 11.549567, 1146], [5, 109.007845, 11.548478, 1575], [6, 109.007619, 11.5466, 996], [7, 109.011349, 11.547412, 1481], [8, 109.012559, 11.547929, 1531], [9, 109.013651, 11.549083, 508], [10, 109.013695, 11.546114, 0]];   // phân khu giao thông: số, kinh độ, vĩ độ, dân số (DXF + sheet Phân khu)
+    var ZONES = [[1, 109.008297, 11.551388, 3041], [2, 109.011309, 11.551387, 1137], [3, 109.012908, 11.551182, 927], [4, 109.00807, 11.549917, 1146], [5, 109.007845, 11.548478, 1575], [6, 109.007619, 11.5466, 996], [7, 109.011349, 11.547412, 1481], [8, 109.012559, 11.547929, 1531], [9, 109.013651, 11.549083, 508], [10, 109.008992, 11.544053, 0]];   // phân khu giao thông: số, kinh độ, vĩ độ, dân số (DXF + sheet Phân khu)
+    var NODES = [[1, 109.006917, 11.553929], [2, 109.010935, 11.552694], [3, 109.011392, 11.552577], [4, 109.01436, 11.551742], [5, 109.005723, 11.550105], [6, 109.009894, 11.550354], [7, 109.005305, 11.548766], [8, 109.010009, 11.549379], [9, 109.011183, 11.549516], [10, 109.012272, 11.549642], [11, 109.01421, 11.54936], [12, 109.005057, 11.547971], [13, 109.010213, 11.547665], [14, 109.014343, 11.548037], [15, 109.004274, 11.545465], [16, 109.010478, 11.545429], [17, 109.012347, 11.546129], [18, 109.014435, 11.546887]];   // 18 nút giao của mô hình (DXF phân khu giao thông)
     var FLW_COL = ['#12233f', '#ffffff', '#d6402f', '#59b86a'], FLW_R = [1.7, 1, 2.2, 0.9], FLW_V = { 1: 11, 2: 8.5, 3: 6.5 }, FLW_LG = { 1: 44, 2: 27, 3: 18 };
     function flowLoad() {
       if (FLW.links !== null) return; FLW.links = [];
@@ -1260,6 +1261,14 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
         var tx = zn[3] ? zn[3].toLocaleString('vi-VN') + ' người' : 'Không dân cư';
         ctx.font = '600 ' + (ph ? 6.5 : 7.5) + 'px ' + ff; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)';
         ctx.strokeText(tx, q.x, q.y + zr + 7); ctx.fillStyle = '#1a2230'; ctx.fillText(tx, q.x, q.y + zr + 7);
+      });
+      ctx.font = '700 ' + (ph ? 6 : 7) + 'px ' + ff; ctx.lineJoin = 'round';
+      NODES.forEach(function (nn) {
+        var q = map.project([nn[1], nn[2]]);
+        if (q.x < -20 || q.y < -20 || q.x > FLW.w + 20 || q.y > FLW.h + 20) return;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 2, 0, 6.2832); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#1a2230'; ctx.stroke();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.strokeText(String(nn[0]), q.x + 6, q.y - 6);
+        ctx.fillStyle = '#1a2230'; ctx.fillText(String(nn[0]), q.x + 6, q.y - 6);
       });
     }
     function flowTick(ts) {
