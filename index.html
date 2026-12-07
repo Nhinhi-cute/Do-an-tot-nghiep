@@ -77,19 +77,18 @@ button { font: inherit; color: inherit; }
 .rl.on, .sl.on, .lm.on { opacity: 1; }
 body:not([data-mode="cover"]):not([data-mode="ket"]) .rl, body:not([data-mode="cover"]) .sl, body:not([data-mode="cover"]):not([data-mode="ket"]) .lm { opacity: 0 !important; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
 
-.rd { display: flex; flex-direction: column; align-items: center; padding: 2px 6px; border-radius: 4px; background: rgba(251, 252, 251, .92); border: 1px solid rgba(22, 32, 44, .25); font: 600 10.5px/1.2 var(--font-ui); color: var(--ink); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
-.rd small { font: 500 9.5px/1.15 var(--font-ui); color: var(--ink-2); }
-.rd1 { border-color: #2a5db0; } .rd2 { border-color: #e08a1e; } .rd3 { border-color: #7a8a99; }
+.rd { display: block; padding: 0; font: 600 9px/1 var(--font-ui); letter-spacing: .02em; color: #1a2230; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
+.rd small { font: 500 8px/1 var(--font-ui); color: #3a4658; }
 body[data-mode="phancap"] .rd, body[data-mode="sddat"] .rd { opacity: 1; visibility: visible; transition: opacity .6s ease .5s; }
 /* Bước quy hoạch sử dụng đất: chỉ ghi tên tuyến, chữ nhỏ, nền mờ để không che các lô đất. */
-body[data-mode="sddat"] .rd { padding: 1px 4px; font-size: 9.5px; background: rgba(251, 252, 251, .82); border-color: rgba(22, 32, 44, .18); }
+body[data-mode="sddat"] .rd { font-size: 8px; }
 body[data-mode="sddat"] .rd small { display: none; }
 .card .lg.capk { gap: 8px; }
 .card .lg.capk li { grid-template-columns: 26px 1fr; align-items: start; }
 .card .lg.capk i.bar { display: block; width: 26px; height: var(--h); margin-top: 5px; border: 0; border-radius: 2px; background: var(--c); }
 .card .lg.capk b { display: block; color: inherit; }
 .card .lg.capk small { display: block; margin-top: 1px; font: 400 11.5px/1.35 var(--font-ui); color: #b9c4d6; }
-@media (max-width: 759px) { .rd { font-size: 9.5px; padding: 1px 4px; } .rd small { font-size: 8.5px; } body[data-mode="sddat"] .rd { font-size: 8.5px; padding: 1px 3px; } body[data-mode="sddat"] .rd3 { display: none; } .card .lg.capk small { font-size: 10.5px; } }
+@media (max-width: 759px) { .rd { font-size: 8px; } .rd small { font-size: 7px; } body[data-mode="sddat"] .rd { font-size: 7.5px; } body[data-mode="sddat"] .rd3 { display: none; } .card .lg.capk small { font-size: 10.5px; } }
 
 /* ---- Bìa ---- */
 #story { position: relative; z-index: 2; }
@@ -878,7 +877,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
       q3d: { type: 'geojson', data: abs('data/qh-3d.geojson') },
       gt: { type: 'geojson', data: abs('data/qh-giao-thong.geojson') },
-      cap: { type: 'geojson', data: abs('data/gt-tuyen.geojson?v=1') },
+      cap: { type: 'geojson', data: abs('data/gt-tuyen.geojson?v=2') },
       nenh: { type: 'geojson', data: EMPTY_FC },
       nenl: { type: 'geojson', data: EMPTY_FC },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
@@ -1364,11 +1363,11 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       ppEl = document.createElement('div'); ppEl.className = 'pp'; ppEl.innerHTML = '<b></b>';
       ppMarker = new maplibregl.Marker({ element: ppEl }).setLngLat(center).addTo(map);
       // Nhãn tên tuyến (bước phân cấp đường): chỉ hiện khi body[data-mode="phancap"].
-      fetch(new URL('data/gt-tuyen.geojson?v=1', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
+      fetch(new URL('data/gt-tuyen.geojson?v=2', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
         j.features.forEach(function (f) {
           var p = f.properties; if (!p.ten || !p.ml) return;
-          var el = mk('rd rd' + p.cap, '<b>' + esc(p.ten) + '</b><small>' + p.lg + ' m</small>');
-          new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([p.ml, p.mt]).addTo(map);
+          var el = mk('rd rd' + p.cap, esc(p.ten) + '<small> · ' + p.lg + ' m</small>');
+          new maplibregl.Marker({ element: el, anchor: 'center', rotation: p.rot || 0, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([p.ml, p.mt]).addTo(map);
         });
       }).catch(function () {});
       var cam = camFor('cover');
