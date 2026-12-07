@@ -81,6 +81,13 @@ body:not([data-mode="cover"]):not([data-mode="ket"]) .rl, body:not([data-mode="c
 .rd small { font: 500 8px/1 var(--font-ui); color: #3a4658; }
 body[data-mode="phancap"] .rd, body[data-mode="sddat"] .rd { opacity: 1; visibility: visible; transition: opacity .6s ease .5s; }
 /* Bước quy hoạch sử dụng đất: chỉ ghi tên tuyến, chữ nhỏ, nền mờ để không che các lô đất. */
+.rdn { }
+body[data-mode="phancap"] .rdn { opacity: 0; visibility: hidden; }
+.kv { display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.kv b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #1d2b44; color: #fff; font: 700 11px/1 var(--font-ui); border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.kv small { font: 600 9px/1 var(--font-ui); color: #1a2230; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
+body[data-mode="phancap"] .kv { opacity: 1; visibility: visible; transition: opacity .6s ease .6s; }
+@media (max-width: 759px) { .kv b { width: 19px; height: 19px; font-size: 10px; } .kv small { font-size: 8px; } }
 body[data-mode="sddat"] .rd { font-size: 8px; }
 body[data-mode="sddat"] .rd small { display: none; }
 .card .lg.capk { gap: 8px; }
@@ -598,7 +605,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
   var CAP_LEGEND = [
     { cap: 1, h: '8px', name: 'Cấp đô thị', lg: 44, km: '2,14', roads: 'Dã Tượng (chính đô thị), CĐT 2 (liên khu vực)' },
     { cap: 2, h: '6px', name: 'Cấp khu vực', lg: 27, km: '3,55', roads: 'Hải Thượng Lãn Ông, CKV 5 (chính khu vực); N27, D1 (khu vực)' },
-    { cap: 3, h: '4px', name: 'Nội bộ, phân khu vực', lg: 18, km: '4,02', roads: 'N13 đến N17, D18 đến D20' }
+    { cap: 3, h: '4px', name: 'Nội bộ, phân khu vực', lg: 18, km: '1,94', roads: 'N13, N16, N17, D18' }
   ];
   var K3D_LEGEND = [['#cf7350', 'Nhà ở xây mới (mái ngói)'], ['#b9a089', 'Nhà ở hiện trạng giữ lại'], ['#f7f5ef', 'Nhà cao tầng hỗn hợp'], ['#f2eee6', 'Công trình dịch vụ, trường học, thể thao'], ['#c7cdd5', 'Hạ tầng kỹ thuật, bãi đỗ xe'], ['#4f9a4f', 'Cây xanh']];
   var EL_META = {"bounds":{"w":109.003233,"e":109.014653,"s":11.54205,"n":11.553929},"image":"assets/cao-do-hien-trang.png","size":[1800,1898],"bands":[{"aci":170,"min":-2.21,"max":0.5,"area_m2":270359.18,"color":"#1b4f9c"},{"aci":172,"min":0.5,"max":2.0,"area_m2":622179.14,"color":"#5fa8d3"},{"aci":174,"min":2.0,"max":3.5,"area_m2":219356.56,"color":"#b8e0a3"},{"aci":176,"min":3.5,"max":4.54,"area_m2":34264.23,"color":"#f2e18a"},{"aci":178,"min":4.54,"max":5.09,"area_m2":1455.9,"color":"#d9803a"}]};
@@ -877,7 +884,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       qh: { type: 'geojson', data: abs('data/qh-sdd.geojson') },
       q3d: { type: 'geojson', data: abs('data/qh-3d.geojson') },
       gt: { type: 'geojson', data: abs('data/qh-giao-thong.geojson') },
-      cap: { type: 'geojson', data: abs('data/gt-tuyen.geojson?v=2') },
+      cap: { type: 'geojson', data: abs('data/gt-tuyen.geojson?v=3') },
       nenh: { type: 'geojson', data: EMPTY_FC },
       nenl: { type: 'geojson', data: EMPTY_FC },
       'ht-el': { type: 'image', url: abs(EL_META.image), coordinates: [[b.w, b.n], [b.e, b.n], [b.e, b.s], [b.w, b.s]] },
@@ -898,8 +905,8 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       { id: 'gt-he', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'he'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#0000ff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 15, 2.2, 17, 4], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'gt-dpc', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'dpc'], layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.8, 15, 1.8, 17, 3.4], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'gt-tim', type: 'line', source: 'gt', filter: ['==', ['get', 't'], 'tim'], paint: { 'line-color': '#ff0000', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.5, 15, 1, 17, 1.8], 'line-dasharray': [9, 2.5, 2, 2.5], 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
-      { id: 'cap-case', type: 'line', source: 'cap', filter: ['>', ['get', 'cap'], 0], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': CAP_W(2.2), 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
-      { id: 'cap-band', type: 'line', source: 'cap', filter: ['>', ['get', 'cap'], 0], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'cap'], 1, CAP_COL[1], 2, CAP_COL[2], CAP_COL[3]], 'line-width': CAP_W(0), 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'cap-case', type: 'line', source: 'cap', filter: ['all', ['>', ['get', 'cap'], 0], ['==', ['get', 'tinh'], 1]], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': CAP_W(2.2), 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
+      { id: 'cap-band', type: 'line', source: 'cap', filter: ['all', ['>', ['get', 'cap'], 0], ['==', ['get', 'tinh'], 1]], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'cap'], 1, CAP_COL[1], 2, CAP_COL[2], CAP_COL[3]], 'line-width': CAP_W(0), 'line-opacity': 0, 'line-opacity-transition': { duration: 900 } } },
       { id: 'qh-sel-bg', type: 'line', source: 'qh', filter: ['==', ['get', 'id'], -1], paint: { 'line-color': '#0b1220', 'line-width': 6, 'line-opacity': 0, 'line-opacity-transition': { duration: 300 } } },
       { id: 'qh-sel', type: 'line', source: 'qh', filter: ['==', ['get', 'id'], -1], paint: { 'line-color': '#ffffff', 'line-width': 2.6, 'line-opacity': 0, 'line-opacity-transition': { duration: 300 } } },
       { id: 'ht-mask', type: 'fill', source: 'ht-mask', paint: { 'fill-color': '#eceeec', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 900 } } },
@@ -1363,13 +1370,18 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
       ppEl = document.createElement('div'); ppEl.className = 'pp'; ppEl.innerHTML = '<b></b>';
       ppMarker = new maplibregl.Marker({ element: ppEl }).setLngLat(center).addTo(map);
       // Nhãn tên tuyến (bước phân cấp đường): chỉ hiện khi body[data-mode="phancap"].
-      fetch(new URL('data/gt-tuyen.geojson?v=2', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
+      fetch(new URL('data/gt-tuyen.geojson?v=3', location.href).href).then(function (r) { return r.json(); }).then(function (j) {
         j.features.forEach(function (f) {
           var p = f.properties; if (!p.ten || !p.ml) return;
-          var el = mk('rd rd' + p.cap, esc(p.ten) + '<small> · ' + p.lg + ' m</small>');
+          var el = mk('rd rd' + p.cap + (p.tinh ? '' : ' rdn'), esc(p.ten) + '<small> · ' + p.lg + ' m</small>');
           new maplibregl.Marker({ element: el, anchor: 'center', rotation: p.rot || 0, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([p.ml, p.mt]).addTo(map);
         });
       }).catch(function () {});
+      // Phân khu giao thông 1 đến 10 (vị trí từ Phan-khu-giao-thong.dxf, dân số từ sheet Phân khu): chỉ hiện ở bước phân cấp.
+      [[1, 109.008297, 11.551388, 3041], [2, 109.011309, 11.551387, 1137], [3, 109.012908, 11.551182, 927], [4, 109.00807, 11.549567, 1146], [5, 109.007845, 11.548478, 1575], [6, 109.007619, 11.5466, 996], [7, 109.011349, 11.547412, 1481], [8, 109.012559, 11.547929, 1531], [9, 109.013651, 11.549083, 508], [10, 109.013695, 11.546114, 0]].forEach(function (z) {
+        var el = mk('kv', '<b>' + z[0] + '</b><small>' + (z[3] ? z[3].toLocaleString('vi-VN') + ' người' : 'Không dân cư') + '</small>');
+        new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([z[1], z[2]]).addTo(map);
+      });
       var cam = camFor('cover');
       if (cam) map.jumpTo({ center: cam.center, zoom: cam.zoom - 2.3 });
       map.once('idle', startIntro);
