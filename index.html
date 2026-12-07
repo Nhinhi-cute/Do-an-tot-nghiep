@@ -82,7 +82,7 @@ body:not([data-mode="cover"]):not([data-mode="ket"]) .rl, body:not([data-mode="c
 body[data-mode="sddat"] .rd { opacity: 1; visibility: visible; transition: opacity .6s ease .5s; }
 /* Bước quy hoạch sử dụng đất: chỉ ghi tên tuyến, chữ nhỏ, nền mờ để không che các lô đất. */
 .flw { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-.kv { position: relative; width: 16px; height: 16px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+.kv { width: 16px; height: 16px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
 .kv b { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #1d2b44; color: #fff; font: 700 9px/1 var(--font-ui); border: 1.2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .kv small { position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%); font: 600 7.5px/1 var(--font-ui); color: #1a2230; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
 body[data-mode="phancap"] .kv { opacity: 1; visibility: visible; transition: opacity .6s ease .6s; }
