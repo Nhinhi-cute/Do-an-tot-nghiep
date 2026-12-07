@@ -82,11 +82,6 @@ body:not([data-mode="cover"]):not([data-mode="ket"]) .rl, body:not([data-mode="c
 body[data-mode="sddat"] .rd { opacity: 1; visibility: visible; transition: opacity .6s ease .5s; }
 /* Bước quy hoạch sử dụng đất: chỉ ghi tên tuyến, chữ nhỏ, nền mờ để không che các lô đất. */
 .flw { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-.kv { width: 16px; height: 16px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
-.kv b { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #1d2b44; color: #fff; font: 700 9px/1 var(--font-ui); border: 1.2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
-.kv small { position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%); font: 600 7.5px/1 var(--font-ui); color: #1a2230; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
-body[data-mode="phancap"] .kv { opacity: 1; visibility: visible; transition: opacity .6s ease .6s; }
-@media (max-width: 759px) { .kv, .kv b { width: 14px; height: 14px; } .kv b { font-size: 8px; } .kv small { font-size: 6.5px; } }
 body[data-mode="sddat"] .rd { font-size: 8px; }
 body[data-mode="sddat"] .rd small { display: none; }
 .card .lg.capk { gap: 8px; }
@@ -1214,6 +1209,7 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
     fetch(new URL('data/qh-sdd.geojson', location.href).href).then(function (r) { return r.json(); }).then(function (j) { QHF = j.features; }).catch(function () {});
     // Hạt xe chạy trên các đoạn đường có tính toán (data/gt-dong.json), chỉ chạy khi bước đang hiện.
     var FLW = { links: null, parts: [], on: false, raf: 0, last: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1, off: 0 };
+    var ZONES = [[1, 109.008297, 11.551388, 3041], [2, 109.011309, 11.551387, 1137], [3, 109.012908, 11.551182, 927], [4, 109.00807, 11.549567, 1146], [5, 109.007845, 11.548478, 1575], [6, 109.007619, 11.5466, 996], [7, 109.011349, 11.547412, 1481], [8, 109.012559, 11.547929, 1531], [9, 109.013651, 11.549083, 508], [10, 109.013695, 11.546114, 0]];   // phân khu giao thông: số, kinh độ, vĩ độ, dân số (DXF + sheet Phân khu)
     var FLW_COL = ['#12233f', '#ffffff', '#d6402f', '#59b86a'], FLW_R = [1.7, 1, 2.2, 0.9], FLW_V = { 1: 11, 2: 8.5, 3: 6.5 }, FLW_LG = { 1: 44, 2: 27, 3: 18 };
     function flowLoad() {
       if (FLW.links !== null) return; FLW.links = [];
@@ -1253,6 +1249,17 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
         ctx.beginPath(); ctx.arc(x, y, rb * FLW_R[p.t], 0, 6.2832); ctx.fillStyle = FLW_COL[p.t]; ctx.fill();
         if (p.t === 0 || p.t === 2) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke(); }
         else { ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(20,30,50,.45)'; ctx.stroke(); }
+      });
+      var ph = window.innerWidth < 760, zr = ph ? 7 : 8, ff = getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ZONES.forEach(function (zn) {
+        var q = map.project([zn[1], zn[2]]);
+        if (q.x < -40 || q.y < -40 || q.x > FLW.w + 40 || q.y > FLW.h + 40) return;
+        ctx.beginPath(); ctx.arc(q.x, q.y, zr, 0, 6.2832); ctx.fillStyle = '#1d2b44'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#fff'; ctx.stroke();
+        ctx.font = '700 ' + (ph ? 8 : 9) + 'px ' + ff; ctx.fillStyle = '#fff'; ctx.fillText(String(zn[0]), q.x, q.y + 0.5);
+        var tx = zn[3] ? zn[3].toLocaleString('vi-VN') + ' người' : 'Không dân cư';
+        ctx.font = '600 ' + (ph ? 6.5 : 7.5) + 'px ' + ff; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+        ctx.strokeText(tx, q.x, q.y + zr + 7); ctx.fillStyle = '#1a2230'; ctx.fillText(tx, q.x, q.y + zr + 7);
       });
     }
     function flowTick(ts) {
@@ -1442,11 +1449,6 @@ body.stk-on .layers, body.stk-on .legend, body.stk-on .inset, body.stk-on .credi
           new maplibregl.Marker({ element: el, anchor: 'center', rotation: p.rot || 0, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([p.ml, p.mt]).addTo(map);
         });
       }).catch(function () {});
-      // Phân khu giao thông 1 đến 10 (vị trí từ Phan-khu-giao-thong.dxf, dân số từ sheet Phân khu): chỉ hiện ở bước phân cấp.
-      [[1, 109.008297, 11.551388, 3041], [2, 109.011309, 11.551387, 1137], [3, 109.012908, 11.551182, 927], [4, 109.00807, 11.549567, 1146], [5, 109.007845, 11.548478, 1575], [6, 109.007619, 11.5466, 996], [7, 109.011349, 11.547412, 1481], [8, 109.012559, 11.547929, 1531], [9, 109.013651, 11.549083, 508], [10, 109.013695, 11.546114, 0]].forEach(function (z) {
-        var el = mk('kv', '<b>' + z[0] + '</b><small>' + (z[3] ? z[3].toLocaleString('vi-VN') + ' người' : 'Không dân cư') + '</small>');
-        new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([z[1], z[2]]).addTo(map);
-      });
       var cam = camFor('cover');
       if (cam) map.jumpTo({ center: cam.center, zoom: cam.zoom - 2.3 });
       map.once('idle', startIntro);
